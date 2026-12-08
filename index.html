@@ -180,6 +180,7 @@
       <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openExport('pdf')"><i class="ti ti-file-text" aria-hidden="true"></i> Exportar PDF Final</button>
       <button type="button" class="btn" id="btn-download-offline" onclick="closeSideMenu(); downloadOfflineVersion()" style="background:var(--color-text-secondary, #6b7280);color:#fff;"><i class="ti ti-cloud-download" aria-hidden="true"></i> Descargar versión offline</button>
       <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openProcesosDiseno()"><i class="ti ti-clipboard-list" aria-hidden="true"></i> Procesos de diseño</button>
+      <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openRepos()"><i class="ti ti-brand-github" aria-hidden="true"></i> Mis repositorios <span id="repos-count" class="repos-count"></span></button>
       <button type="button" class="btn btn-purple admin-principal-only" onclick="closeSideMenu(); openAdminUsuarios()"><i class="ti ti-users" aria-hidden="true"></i> Administración → Usuarios</button>
     </div>
 </div>
@@ -851,6 +852,31 @@
   </div>
 </div>
 
+<!-- Modal Mis Repositorios -->
+<div class="modal-bg" id="modal-repos" onclick="if(event.target===this) closeModal('modal-repos')">
+  <div class="modal" style="width:460px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2><i class="ti ti-brand-github" style="vertical-align:-2px;margin-right:6px"></i>Mis repositorios</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-repos')"><i class="ti ti-x"></i></button>
+    </div>
+
+    <div id="repos-list" class="repos-list"></div>
+
+    <div class="only-editable repos-add">
+      <div class="form-group">
+        <label class="form-label">Nombre</label>
+        <input class="form-input" type="text" id="repo-name" placeholder="Ej: Optimizador de corte" autocomplete="off" onkeydown="if(event.key==='Enter')addRepo()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Enlace</label>
+        <input class="form-input" type="text" id="repo-url" placeholder="https://github.com/javiera-sys/mi-repo" autocomplete="off" onkeydown="if(event.key==='Enter')addRepo()">
+      </div>
+      <button type="button" class="btn btn-purple" onclick="addRepo()"><i class="ti ti-plus"></i> Agregar repositorio</button>
+      <p class="repos-hint">Los cambios se guardan con el botón <b>Guardar en GitHub</b> del menú.</p>
+    </div>
+  </div>
+</div>
+  
 <input type="file" id="img-input" accept="image/*" style="display:none" onchange="handleImg(event)">
 <input type="file" id="import-input" accept=".html" style="display:none" onchange="handleImport(event)">
 <input type="file" id="import-modelos-input" accept=".xlsx,.xls" style="display:none" onchange="handleImportModelos(event)">

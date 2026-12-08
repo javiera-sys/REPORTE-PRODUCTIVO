@@ -2791,3 +2791,46 @@ body.is-locked .ruta-badge { cursor: not-allowed; opacity: 0.65; }
 body.is-locked .ruta-imagen-add { display: none !important; }
 body.is-locked .ruta-item .btn-eliminar-adjunto { display: none !important; }
 body.is-locked .ruta-actions-row { display: none !important; }
+
+/* ---------- MIS REPOSITORIOS ---------- */
+.repos-count{
+  margin-left:auto;
+  min-width:20px;padding:1px 7px;
+  border-radius:999px;
+  background:rgba(255,255,255,0.22);
+  font-size:11px;font-weight:700;text-align:center;
+}
+.repos-count:empty{display:none}
+.repos-list{
+  display:flex;flex-direction:column;gap:8px;
+  max-height:46vh;overflow-y:auto;
+  margin-bottom:14px;
+}
+.repo-item{
+  display:flex;align-items:center;gap:6px;
+  border:1px solid var(--color-border-tertiary);
+  border-radius:10px;
+  background:var(--color-background-secondary);
+}
+.repo-link{
+  flex:1;min-width:0;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;
+  color:var(--color-text-primary);
+  text-decoration:none;
+}
+.repo-link:hover{color:var(--accent)}
+.repo-text{display:flex;flex-direction:column;min-width:0;flex:1}
+.repo-text b{font-size:13.5px}
+.repo-text small{
+  font-size:11px;color:var(--color-text-secondary);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.repos-add{
+  border-top:1px solid var(--color-border-tertiary);
+  padding-top:14px;
+}
+.repos-hint{
+  font-size:11.5px;color:var(--color-text-secondary);
+  margin-top:10px;line-height:1.4;
+}

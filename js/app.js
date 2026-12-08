@@ -1422,6 +1422,7 @@ function render(){
   renderPG(); 
   renderFichas();
   renderRutas();
+  renderRepos();
   renderMarcador();
   filterItems(); 
 }
@@ -6617,4 +6618,96 @@ function addTempRutaImages(event) {
 function removeTempRutaImage(idx) {
   _rutaTempImages.splice(idx, 1);
   renderRutaTempImages();
+}
+/* ============================================================
+   MÓDULO: MIS REPOSITORIOS (links)
+   Se guarda en data.repositorios → viaja en data/cambios.json
+   con el botón general "Guardar en GitHub".
+   ============================================================ */
+function openRepos() {
+  renderRepos();
+  document.getElementById('modal-repos').classList.add('open');
+}
+
+function normalizeRepoUrl(raw) {
+  let u = String(raw || '').trim();
+  if (!u) return '';
+  if (!/^https?:\/\//i.test(u)) {
+    u = /^[\w.-]+\/[\w.-]+$/.test(u)
+      ? 'https://github.com/' + u
+      : 'https://' + u.replace(/^\/+/, '');
+  }
+  try {
+    const parsed = new URL(u);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    return parsed.href;
+  } catch (e) {
+    return '';
+  }
+}
+
+function renderRepos() {
+  if (!Array.isArray(data.repositorios)) data.repositorios = [];
+
+  const countEl = document.getElementById('repos-count');
+  if (countEl) countEl.textContent = data.repositorios.length || '';
+
+  const list = document.getElementById('repos-list');
+  if (!list) return;
+
+  if (data.repositorios.length === 0) {
+    list.innerHTML = '<div class="empty-section">Todavía no hay repositorios guardados.</div>';
+    return;
+  }
+
+  list.innerHTML = data.repositorios.map(r => `
+    <div class="repo-item">
+      <a class="repo-link" href="${escHtml(r.url)}" target="_blank" rel="noopener noreferrer">
+        <i class="ti ti-brand-github"></i>
+        <span class="repo-text">
+          <b>${escHtml(r.nombre)}</b>
+          <small>${escHtml(r.url)}</small>
+        </span>
+        <i class="ti ti-external-link"></i>
+      </a>
+      <button type="button" class="btn btn-danger-ghost btn-sm only-editable" title="Quitar" onclick="deleteRepo('${r.id}')"><i class="ti ti-trash"></i></button>
+    </div>
+  `).join('');
+}
+
+function addRepo() {
+  if (!isEditableMode) return;
+  const nameEl = document.getElementById('repo-name');
+  const urlEl = document.getElementById('repo-url');
+
+  const url = normalizeRepoUrl(urlEl.value);
+  if (!url) {
+    alert('⚠️ Escribe un enlace válido (ej: https://github.com/usuario/repo o usuario/repo).');
+    return;
+  }
+  if (!Array.isArray(data.repositorios)) data.repositorios = [];
+  if (data.repositorios.some(r => r.url === url)) {
+    alert('Ese repositorio ya está en la lista.');
+    return;
+  }
+
+  let nombre = nameEl.value.trim();
+  if (!nombre) {
+    nombre = decodeURIComponent(url.replace(/\/+$/, '').split('/').pop()) || url;
+  }
+
+  data.repositorios.push({ id: uid(), nombre, url, createdAt: Date.now() });
+  nameEl.value = '';
+  urlEl.value = '';
+  renderRepos();
+  showToast('Repositorio agregado. Presiona "Guardar en GitHub" para guardarlo.', 'success');
+}
+
+function deleteRepo(id) {
+  if (!isEditableMode) return;
+  const repo = (data.repositorios || []).find(r => r.id === id);
+  if (!repo) return;
+  if (!confirm(`¿Quitar "${repo.nombre}" de la lista?`)) return;
+  data.repositorios = data.repositorios.filter(r => r.id !== id);
+  renderRepos();
 }

@@ -651,57 +651,84 @@ function toggleProceso(naveId, itemId, field, el, event) {
   const nave = data.naves.find(n => n.id === naveId);
   if(!nave) return;
   const item = nave.items.find(i => i.id === itemId);
-  if(item) {
-    if(!item.proceso) item.proceso = { habilitado: false, planos: false, etiquetas: false, planoTerminado: false };
-    item.proceso[field] = !item.proceso[field];
+  if(!item) return;
+  if(!item.proceso) item.proceso = { habilitado: false, planos: false, etiquetas: false, planoTerminado: false };
 
-    // ⭐ NUEVA REGLA: Solo javier.c valida como terminado real
-    if (field === 'planoTerminado') {
-      const user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
-      const esJavier = user && user.username && user.username.toLowerCase() === 'javier.c';
+  const _user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+  const esJavier = !!(_user && _user.username && _user.username.toLowerCase() === 'javier.c');
 
-      if (item.proceso.planoTerminado) {
-        if (esJavier) {
-          item.validadoPorAdmin = true;
-          item.completedAt = Date.now();
-        } else {
-          item.validadoPorAdmin = false;
-          item.marcadoTerminadoPorUsuarioAt = Date.now();
-          delete item.completedAt;
-        }
-      } else {
-        item.validadoPorAdmin = false;
-        delete item.completedAt;
-        delete item.marcadoTerminadoPorUsuarioAt;
-      }
-    }
+  if (field === 'planoTerminado') {
+    const estabaTerminado = !!item.proceso.planoTerminado;
+    const estabaValidado  = !!item.validadoPorAdmin;
 
-    const _user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
-    
-    // ⭐ Diferenciar entre MODIFICADOR y VALIDADOR
-    if (_user) {
-      if (field === 'planoTerminado') {
-        // Cuando se toca el campo planoTerminado, guardamos al VALIDADOR
-        // sin borrar al modificador anterior
-        if (item.proceso.planoTerminado === true) {
+    if (!estabaTerminado) {
+      // CASO 1: PENDIENTE -> alguien lo marca como terminado
+      item.proceso.planoTerminado = true;
+
+      if (esJavier) {
+        // Javier lo termina directamente: queda validado
+        item.validadoPorAdmin = true;
+        item.completedAt = Date.now();
+        if (_user) {
           item.validatedBy = _user.username;
           item.validatedByName = _user.nombre;
           item.validatedAt = Date.now();
-        } else {
-          delete item.validatedBy;
-          delete item.validatedByName;
-          delete item.validatedAt;
         }
       } else {
-        // Para otros campos (habilitado, planos, etiquetas), es una modificación normal
-        item.modifiedBy = _user.username;
-        item.modifiedByName = _user.nombre;
-        item.modifiedAt = Date.now();
+        // Otro usuario: queda POR REVISAR y se guarda QUIÉN lo marcó
+        item.validadoPorAdmin = false;
+        item.marcadoTerminadoPorUsuarioAt = Date.now();
+        delete item.completedAt;
+        delete item.validatedBy;
+        delete item.validatedByName;
+        delete item.validatedAt;
+        if (_user) {
+          item.marcadoTerminadoPor = _user.username;
+          item.marcadoTerminadoPorName = _user.nombre;
+        }
       }
+
+    } else if (!estabaValidado && esJavier) {
+      // CASO 2: POR REVISAR -> Javier valida con UN SOLO CLIC
+      // Compatibilidad con registros viejos: si no existe "quién lo marcó",
+      // lo rescatamos de validatedByName antes de sobrescribirlo.
+      if (!item.marcadoTerminadoPorName && item.validatedByName) {
+        item.marcadoTerminadoPor = item.validatedBy;
+        item.marcadoTerminadoPorName = item.validatedByName;
+      }
+      item.validadoPorAdmin = true;
+      item.completedAt = Date.now();
+      if (_user) {
+        item.validatedBy = _user.username;
+        item.validatedByName = _user.nombre;
+        item.validatedAt = Date.now();
+      }
+      // NO se borra marcadoTerminadoPor*: ese es el histórico
+
+    } else {
+      // CASO 3: desmarcar (vuelve a PENDIENTE y se limpia todo)
+      item.proceso.planoTerminado = false;
+      item.validadoPorAdmin = false;
+      delete item.completedAt;
+      delete item.marcadoTerminadoPorUsuarioAt;
+      delete item.marcadoTerminadoPor;
+      delete item.marcadoTerminadoPorName;
+      delete item.validatedBy;
+      delete item.validatedByName;
+      delete item.validatedAt;
     }
 
-    render();
+  } else {
+    // Habilitado / Planos / Etiquetas: igual que antes
+    item.proceso[field] = !item.proceso[field];
+    if (_user) {
+      item.modifiedBy = _user.username;
+      item.modifiedByName = _user.nombre;
+      item.modifiedAt = Date.now();
+    }
   }
+
+  render();
 }
 
 function toggleCancelado(naveId, itemId, event) {
@@ -1748,11 +1775,19 @@ function renderItemCard(item, naveId){
               if (item.modifiedByName && item.modifiedByName !== item.createdByName) {
        autorTag += `<span title="Última modificación por" style="background:#fef3c7; color:#92400e; border:1px solid #fde68a;">✏️ ${escHtml(item.modifiedByName.toUpperCase())}</span>`;
        }
-// ⭐ NUEVO: Etiqueta del VALIDADOR (independiente)
-       if (item.validatedByName) {
-         autorTag += `<span title="Validado por" style="background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;">✔️ ${escHtml(item.validatedByName.toUpperCase())}</span>`;
-       }
+// ⭐ Histórico: quién lo marcó como terminado y quién lo validó
+       const _esValidado = !!item.validadoPorAdmin;
+       // Registros viejos "por revisar": el nombre guardado en validatedByName era en realidad quien lo marcó
+       const _marcadorName = item.marcadoTerminadoPorName
+         || ((!_esValidado && item.proceso && item.proceso.planoTerminado) ? item.validatedByName : '');
+       const _validadorName = _esValidado ? item.validatedByName : '';
 
+       if (_marcadorName) {
+         autorTag += `<span title="Marcó como terminado" style="background:#fef3c7; color:#b45309; border:1px solid #fcd34d;">🕒 ${escHtml(_marcadorName.toUpperCase())}</span>`;
+       }
+       if (_validadorName) {
+         autorTag += `<span title="Validó" style="background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;">✔️ ${escHtml(_validadorName.toUpperCase())}</span>`;
+       }
        if (odtTag || fechaTag || autorTag) {
            metaHtml = `<div class="item-meta">${autorTag}${odtTag}${fechaTag}</div>`;
        }
@@ -2281,7 +2316,7 @@ function confirmCopyItem() {
     c.proceso = { habilitado: false, planos: false, etiquetas: false, planoTerminado: false };
     c.cancelado = false;
     c.validadoPorAdmin = false;
-    ['cancelledAt', 'completedAt', 'marcadoTerminadoPorUsuarioAt', 'validatedAt', 'validatedBy', 'validatedByName'].forEach(k => delete c[k]);
+    ['cancelledAt', 'completedAt', 'marcadoTerminadoPorUsuarioAt', 'marcadoTerminadoPor', 'marcadoTerminadoPorName', 'validatedAt', 'validatedBy', 'validatedByName'].forEach(k => delete c[k]);
     if (!conFecha) { c.fecha = hoyStr; c.odt = ''; }
     destino.items.unshift(c);
     if (destino.tipo === 'errores' && c.type === 'mejora') destino.tipo = 'ambos';

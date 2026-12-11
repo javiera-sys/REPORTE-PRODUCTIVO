@@ -1443,8 +1443,10 @@ function render(){
   const c=document.getElementById('naves-container');
   c.innerHTML='';
   if(data && data.naves) {
-    data.naves.forEach((n, idx) => c.insertAdjacentHTML('beforeend', renderNave(n, idx, data.naves.length)));
+      const navesVista = (typeof getNavesDeVista === 'function') ? getNavesDeVista() : data.naves;
+    navesVista.forEach((n, idx) => c.insertAdjacentHTML('beforeend', renderNave(n, idx, navesVista.length)));
   }
+  if (typeof aplicarVistaHistorico === 'function') aplicarVistaHistorico();
   
   renderPG(); 
   renderFichas();
@@ -1965,28 +1967,34 @@ function viewImage(src) {
 
 function moveNaveUp(idx){
   if (!isEditableMode) return;
-  if(idx > 0){
-    const temp = data.naves[idx - 1];
-    data.naves[idx - 1] = data.naves[idx];
-    data.naves[idx] = temp;
+  const vis = (typeof getNavesDeVista === 'function') ? getNavesDeVista() : data.naves;
+  if(idx > 0 && vis[idx] && vis[idx - 1]){
+    const a = data.naves.indexOf(vis[idx - 1]);
+    const b = data.naves.indexOf(vis[idx]);
+    const temp = data.naves[a];
+    data.naves[a] = data.naves[b];
+    data.naves[b] = temp;
     
-    const tempTime = data.naves[idx - 1].createdAt;
-    data.naves[idx - 1].createdAt = data.naves[idx].createdAt;
-    data.naves[idx].createdAt = tempTime;
+    const tempTime = data.naves[a].createdAt;
+    data.naves[a].createdAt = data.naves[b].createdAt;
+    data.naves[b].createdAt = tempTime;
     
     render();
   }
 }
 function moveNaveDown(idx){
   if (!isEditableMode) return;
-  if(idx < data.naves.length - 1){
-    const temp = data.naves[idx + 1];
-    data.naves[idx + 1] = data.naves[idx];
-    data.naves[idx] = temp;
+  const vis = (typeof getNavesDeVista === 'function') ? getNavesDeVista() : data.naves;
+  if(idx < vis.length - 1 && vis[idx] && vis[idx + 1]){
+    const a = data.naves.indexOf(vis[idx + 1]);
+    const b = data.naves.indexOf(vis[idx]);
+    const temp = data.naves[a];
+    data.naves[a] = data.naves[b];
+    data.naves[b] = temp;
     
-    const tempTime = data.naves[idx + 1].createdAt;
-    data.naves[idx + 1].createdAt = data.naves[idx].createdAt;
-    data.naves[idx].createdAt = tempTime;
+    const tempTime = data.naves[a].createdAt;
+    data.naves[a].createdAt = data.naves[b].createdAt;
+    data.naves[b].createdAt = tempTime;
     
     render();
   }
@@ -3734,6 +3742,7 @@ function addNave(){
   if(!consola){document.getElementById('new-consola').focus();return;}
   const modelObjects = newModels.map(m => ({name: m, link: ''}));
   data.naves.unshift({id:uid(),nave:newNaveSelected,consola,tipo:newTipo,models:modelObjects,images:[],items:[], createdAt: Date.now()});
+   if (typeof histForzarPrincipal === 'function') histForzarPrincipal();
   closeModal('modal-nave');render();
 }
 
@@ -5718,6 +5727,7 @@ function getCalendarEvents() {
 function irAEventoCalendario(id, esPG) {
   closeModal('modal-dashboard');
   setTimeout(() => {
+    if (!esPG && typeof histMostrarItem === 'function') histMostrarItem(id);
     if (esPG && !isPGPanelOpen) togglePGPanel();
     const el = document.getElementById((esPG ? 'pgc-' : 'ic-') + id);
     if (el) {

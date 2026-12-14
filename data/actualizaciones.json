@@ -1,0 +1,19 @@
+{
+  "actualizaciones": [
+    {
+      "id": "act_mxne943qc4qz",
+      "tipo": "actualizacion",
+      "version": "2026.12.11-02",
+      "fecha": "2026-12-14T14:54:49.094Z",
+      "usuario": "javier.c",
+      "descripcion": "El buscador ahora busca en PRINCIPAL e HISTÓRICO a la vez (para quien ya aplicó el módulo HISTÓRICO a mano)",
+      "archivos": [
+        "js/historico.js",
+        "js/app.js"
+      ],
+      "creados": [],
+      "operaciones": 5,
+      "commitPadre": "4a5d62918cb532975f7dbfb0fc0d9fccd5fd6a5a"
+    }
+  ]
+}

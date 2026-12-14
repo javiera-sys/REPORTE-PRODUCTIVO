@@ -92,9 +92,27 @@ function histMotivo(nave) {
 }
 
 // Bloques que se dibujan en la vista actual (mantiene el orden original)
+var histBusquedaActiva = false;   // true si la última pantalla se dibujó con una búsqueda escrita
+
+function histHayBusqueda() {
+  var el = document.getElementById('search-input');
+  return !!(el && el.value.trim());
+}
+
 function getNavesDeVista() {
+  histBusquedaActiva = histHayBusqueda();
+  // Con texto en el buscador se muestran PRINCIPAL e HISTÓRICO juntos
+  if (histBusquedaActiva) return data.naves || [];
   var verHist = (vistaActual === 'historico');
   return (data.naves || []).filter(function (n) { return esNaveHistorico(n) === verHist; });
+}
+
+// Lo llama filterItems(): si el buscador pasó de vacío a con texto (o al revés),
+// vuelve a dibujar la pantalla para incluir u ocultar el HISTÓRICO.
+function histAjustarPorBusqueda() {
+  if (histHayBusqueda() === histBusquedaActiva) return false;
+  render();
+  return true;
 }
 
 function histContar() {
@@ -269,7 +287,6 @@ function histActualizarBarra() {
 }
 
 function histDecorarNaves() {
-  var enHist = (vistaActual === 'historico');
   document.querySelectorAll('#naves-container .nave-card').forEach(function (card) {
     if (card.querySelector('.hist-card-btn')) return;       // ya decorada
     var id = card.id.replace('nave-', '');
@@ -277,6 +294,7 @@ function histDecorarNaves() {
     if (!nave) return;
     var left = card.querySelector('.nave-header-left');
     var right = card.querySelector('.nave-header-right');
+    var enHist = esNaveHistorico(nave);
 
     if (right) {
       var b = document.createElement('button');
@@ -325,7 +343,7 @@ function aplicarVistaHistorico() {
   histDecorarNaves();
 
   var cont = document.getElementById('naves-container');
-  if (cont && enHist && !cont.querySelector('.nave-card')) {
+  if (cont && enHist && !histBusquedaActiva && !cont.querySelector('.nave-card')) {
     cont.insertAdjacentHTML('beforeend', '<div class="hist-vacio"><i class="ti ti-archive" style="font-size:28px"></i><br>Todavía no hay registros en el HISTÓRICO.</div>');
   }
 }

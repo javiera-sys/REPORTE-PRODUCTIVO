@@ -1,13 +1,13 @@
 {
   "formato": "rpi-personalizacion/1",
   "colores": {
-    "principal": "#270f8a"
+    "principal": "#297a5f"
   },
   "logos": {
     "claro": null,
     "oscuro": null
   },
   "altoLogo": 40,
-  "actualizado": "2026-12-14T20:21:00.652Z",
+  "actualizado": "2026-12-14T20:27:28.715Z",
   "por": "javier.c"
 }

@@ -1,6 +1,23 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxnpeb9gmeif",
+      "tipo": "actualizacion",
+      "version": "2026.12.14-01",
+      "fecha": "2026-12-14T20:06:47.428Z",
+      "usuario": "javier.c",
+      "descripcion": "Panel PERSONALIZACIÓN (solo admin principal): colores globales con vista previa en vivo, logotipos claro/oscuro, aplicar/cancelar/restablecer y guardado permanente en data/personalizacion.json",
+      "archivos": [
+        "js/personalizacion.js",
+        "index.html"
+      ],
+      "creados": [
+        "js/personalizacion.js"
+      ],
+      "operaciones": 3,
+      "commitPadre": "f4866c013dedbd2dd947345d489813e1e10159a4"
+    },
+    {
       "id": "act_mxne943qc4qz",
       "tipo": "actualizacion",
       "version": "2026.12.11-02",

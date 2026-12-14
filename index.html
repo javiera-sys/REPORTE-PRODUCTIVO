@@ -18,6 +18,7 @@
 
 <!-- Estilos propios -->
 <link rel="stylesheet" href="css/styles.css">
+<script src="js/personalizacion.js"></script>
 
 <!-- Librerías -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -177,6 +178,7 @@
       <button type="button" class="btn btn-purple only-editable admin-principal-only" onclick="closeSideMenu(); openExport('zip')"><i class="ti ti-package" aria-hidden="true"></i> Descargar Repositorio</button>
       <button type="button" class="btn only-editable admin-principal-only" id="main-gh-revert-btn" onclick="closeSideMenu(); quickRevertGithub()" style="background:var(--color-text-secondary, #6b7280);color:#fff;"><i class="ti ti-history" aria-hidden="true"></i> Restaurar última versión</button>
       <button type="button" class="btn btn-navy only-editable admin-principal-only" onclick="closeSideMenu(); openActualizador()"><i class="ti ti-file-code" aria-hidden="true"></i> Actualizador de código</button>
+      <button type="button" class="btn btn-purple admin-principal-only" onclick="closeSideMenu(); openPersonalizacion()"><i class="ti ti-palette" aria-hidden="true"></i> Personalización</button>
       <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openDashboard()"><i class="ti ti-chart-bar" aria-hidden="true"></i> Dashboard de Estadísticas</button>
       <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openExport('pdf')"><i class="ti ti-file-text" aria-hidden="true"></i> Exportar PDF Final</button>
       <button type="button" class="btn" id="btn-download-offline" onclick="closeSideMenu(); downloadOfflineVersion()" style="background:var(--color-text-secondary, #6b7280);color:#fff;"><i class="ti ti-cloud-download" aria-hidden="true"></i> Descargar versión offline</button>

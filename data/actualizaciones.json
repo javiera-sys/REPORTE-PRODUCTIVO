@@ -1,6 +1,24 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxp371176mjv",
+      "tipo": "actualizacion",
+      "version": "2026.12.14-06",
+      "fecha": "2026-12-15T19:20:48.379Z",
+      "usuario": "javier.c",
+      "descripcion": "Procesos de Diseño: descripción (título, texto e imágenes) en cada ficha Excel/PDF, botón Compartir (archivo completo o solo enlace directo) y fichas nuevas al principio de la lista",
+      "archivos": [
+        "js/diseno-extra.js",
+        "index.html",
+        "js/app.js"
+      ],
+      "creados": [
+        "js/diseno-extra.js"
+      ],
+      "operaciones": 5,
+      "commitPadre": "cecb2cdfb26b771efb48dc7a4dc6a7cce6971548"
+    },
+    {
       "id": "act_mxp2ly2z1h3t",
       "tipo": "actualizacion",
       "version": "2026.12.14-05",

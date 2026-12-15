@@ -2704,6 +2704,7 @@ function renderPdView() {
       }
     }
   }
+  if (typeof pdRenderDescripcion === 'function') pdRenderDescripcion();
 }
 
 const pdSubmoduleOpInProgress = new Set();
@@ -2859,7 +2860,7 @@ async function createPdSubmodule(name, type) {
 
   const now = Date.now();
   const newSm = { id: 'sm_' + uid(), label: name, type, headers: [], rows: [], pdfContent: null, pdfName: null, createdAt: now, updatedAt: now };
-  data.procesosDiseno.submodules.push(newSm);
+  data.procesosDiseno.submodules.unshift(newSm);
 
   pdSubmoduleOpInProgress.delete('new');
   renderPdSubmoduleList();
@@ -4486,6 +4487,18 @@ async function pushToGithub() {
           const b64 = sm.excelOriginal.split(',', 2)[1];
           const repoPath = baseDir + 'data/images/' + fileName;
           addBlobEntry(repoPath, b64, () => { sm.excelOriginal = 'data/images/' + fileName; });
+        }
+        if (Array.isArray(sm.descImagenes)) {
+          for (let k = 0; k < sm.descImagenes.length; k++) {
+            const dimg = sm.descImagenes[k];
+            if (typeof dimg === 'string' && dimg.startsWith('data:image')) {
+              const dext = extFromDataUri(dimg);
+              const dName = `procdesc_${sm.id}_${uid()}.${dext}`;
+              const dB64 = dimg.split(',', 2)[1];
+              const dPath = baseDir + 'data/images/' + dName;
+              addBlobEntry(dPath, dB64, () => { sm.descImagenes[k] = 'data/images/' + dName; });
+            }
+          }
         }
       }
     }

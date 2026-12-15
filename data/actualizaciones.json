@@ -1,6 +1,27 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxopyfhyqghw",
+      "tipo": "actualizacion",
+      "version": "2026.12.14-04",
+      "fecha": "2026-12-15T13:10:12.214Z",
+      "usuario": "javier.c",
+      "descripcion": "Agregar elemento: categorías y clasificaciones editables (agregar/eliminar), botón Mejorar redacción en la descripción y pegado limpio (solo texto, sin saltos de más)",
+      "archivos": [
+        "js/catalogos.js",
+        "js/redaccion.js",
+        "index.html",
+        "js/app.js",
+        "js/compartir.js"
+      ],
+      "creados": [
+        "js/catalogos.js",
+        "js/redaccion.js"
+      ],
+      "operaciones": 14,
+      "commitPadre": "b99a73ee34453f498494562eeac48faeb0674704"
+    },
+    {
       "id": "act_mxo0c3t9cl5y",
       "tipo": "actualizacion",
       "version": "2026.12.14-02",

@@ -441,6 +441,7 @@ function _rteBuildToolbar(editor, toolbar) {
   bRedo.addEventListener('click', () => _rteExec(editor, 'redo'));
   toolbar.appendChild(bUndo);
   toolbar.appendChild(bRedo);
+  if (typeof crearBotonMejorarTexto === 'function') { toolbar.appendChild(sep()); toolbar.appendChild(crearBotonMejorarTexto(editor)); }
 
   const sync = () => _rteSyncToolbarState(editor, toolbar);
   editor.addEventListener('keyup', sync);
@@ -455,13 +456,9 @@ function _rteBuildToolbar(editor, toolbar) {
     e.preventDefault();
     const cd = e.clipboardData || window.clipboardData;
     if (!cd) return;
-    const html = cd.getData('text/html');
-    const text = cd.getData('text/plain');
-    if (html) {
-      _rteCleanPaste(editor, html, true);
-    } else {
-      _rteCleanPaste(editor, text || '', false);
-    }
+    // Solo texto: sin formato y sin saltos de renglón de más
+    const text = cd.getData('text/plain') || '';
+    _rteCleanPaste(editor, (typeof limpiarTextoPegado === 'function') ? limpiarTextoPegado(text) : text, false);
   });
 
   editor.addEventListener('drop', (e) => {
@@ -1523,7 +1520,7 @@ function renderMarcador() {
   canceladoEl.textContent = cancelados;
 }
 
-function dotClass(t){return t==='error'?'dot-error':t==='ajuste'?'dot-ajuste':'dot-mejora'}
+function dotClass(t){return t==='error'?'dot-error':t==='ajuste'?'dot-ajuste':t==='mejora'?'dot-mejora':(typeof catalogoDotClass === 'function' ? catalogoDotClass(t) : 'dot-mejora')}
 
 function setFilterStatus(status, btn) {
   filterStatus = status;
@@ -1692,6 +1689,7 @@ function renderItemCard(item, naveId){
             <option value="error" ${item.type==='error'?'selected':''}>🚨 Error</option>
             <option value="ajuste" ${item.type==='ajuste'?'selected':''}>🔧 Ajuste</option>
             <option value="mejora" ${item.type==='mejora'?'selected':''}>✨ Mejora</option>
+            ${typeof catalogoOpcionesCategoria === 'function' ? catalogoOpcionesCategoria(item.type) : ''}
           </select>
           <select class="edit-title-input" id="esc-${item.id}" style="width:auto; margin-bottom:0; padding-top:4px; padding-bottom:4px; cursor:pointer; max-width: 150px;" title="Clasificación">
             <option value="${escHtml(item.subType||'')}">${escHtml(item.subType||'Seleccionar...')}</option>
@@ -1956,7 +1954,7 @@ function renderNave(nave, index, total){
           ${galleryHtml}
         </div>
       </div>
-      <div class="nave-body-right right" style="flex:1; padding:18px;">${errSection}${ajuSection}${mejSection}</div>
+      <div class="nave-body-right right" style="flex:1; padding:18px;">${errSection}${ajuSection}${mejSection}${typeof catalogoSeccionesExtra === 'function' ? catalogoSeccionesExtra(nave) : ''}</div>
     </div>
   </div>`;
 }
@@ -2521,7 +2519,7 @@ function exportarExcel(){
 
   data.naves.forEach(nave=>{
     const errores = nave.items.filter(i=>i.type==='error'||i.type==='ajuste');
-    const mejoras = nave.items.filter(i=>i.type==='mejora');
+    const mejoras = nave.items.filter(i=>i.type!=='error'&&i.type!=='ajuste');
     const modelos = (nave.models && nave.models.length) ? nave.models : [{name:''}];
 
     [...errores, ...mejoras].forEach(item=>{
@@ -3606,6 +3604,7 @@ function openAddItem(naveId,defaultCat){
   
   updateSubCatDropdown(newCat, 'new-item-subcat');
   
+  if (typeof catalogoPrepararModal === 'function') catalogoPrepararModal();
   document.getElementById('modal-item').classList.add('open');
   setTimeout(() => {
     if (typeof initAllRichEditors === 'function') initAllRichEditors();
@@ -5639,17 +5638,20 @@ setTimeout(checkAndSendPendingReminders, 5000);
 function updateSubCatDropdown(type, selectId) {
   const sel = document.getElementById(selectId);
   if (!sel) return;
+  const valorPrevio = sel.value;
   sel.innerHTML = '';
   let opts = [];
   if (type === 'error') opts = ['ERROR EN PLANO', 'ERROR EN PIEZA', 'ERROR EN ENSAMBLE'];
   else if (type === 'ajuste') opts = ['AJUSTE EN PLANO', 'AJUSTE EN PIEZA', 'AJUSTE EN ENSAMBLE'];
   else if (type === 'mejora') opts = ['MEJORA DE INGENIERÍA', 'APROVECHAMIENTO DE MATERIAL'];
+  if (typeof catalogoClasificaciones === 'function') opts = catalogoClasificaciones(type, opts);
 
   opts.forEach(o => {
     const opt = document.createElement('option');
     opt.value = o; opt.textContent = o;
     sel.appendChild(opt);
   });
+  if (typeof catalogoConservarValor === 'function') catalogoConservarValor(sel, valorPrevio);
 }
 
 document.addEventListener('click', function(e) {

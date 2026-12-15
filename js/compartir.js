@@ -93,7 +93,7 @@
     const modelos = (n.models || []).map(m => m && m.name).filter(Boolean);
     return {
       tipo: COLORES[it.type] ? it.type : 'ajuste',
-      etiqueta: ETIQUETAS[it.type] || 'CAMBIO',
+      etiqueta: ETIQUETAS[it.type] || (typeof catalogoEtiquetaCategoria === 'function' ? catalogoEtiquetaCategoria(it.type) : 'CAMBIO'),
       estado: estadoItem(it),
       title: it.title || '(sin título)',
       desc: aTexto(it.desc),

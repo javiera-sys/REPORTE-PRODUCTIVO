@@ -262,7 +262,7 @@
     y += 40;
     if (!seco) {
       ctx.font = '500 24px ' + F; ctx.fillStyle = '#64748b';
-      ctx.textAlign = 'left'; ctx.fillText('Errores y Mejoras de Producción · ISO 1.5', P, y);
+      ctx.textAlign = 'left'; ctx.fillText((typeof rpiNombreApp === 'function' ? rpiNombreApp() : 'Errores y Mejoras de Producción') + (typeof rpiVersionApp === 'function' ? rpiVersionApp(' · ', '') : ' · ISO 1.5'), P, y);
       ctx.textAlign = 'right'; ctx.fillText('Compartido ' + hoyTexto(), W - P, y);
       ctx.textAlign = 'left';
     }
@@ -276,7 +276,7 @@
     if (!seco) {
       ctx.fillStyle = '#0f6e8c'; ctx.fillRect(0, 0, W, 120);
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#ffffff';
-      ctx.font = '800 38px ' + F; ctx.fillText('Errores y Mejoras de Producción', P, 54);
+      ctx.font = '800 38px ' + F; ctx.fillText((typeof rpiNombreApp === 'function' ? rpiNombreApp() : 'Errores y Mejoras de Producción'), P, 54);
       ctx.font = '500 26px ' + F;
       ctx.fillText(hoyTexto() + (paginas > 1 ? '  ·  Hoja ' + pagina + ' de ' + paginas : ''), P, 94);
     }
@@ -320,7 +320,7 @@
     if (!seco) {
       ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, y, W, 2);
       ctx.font = '500 22px ' + F; ctx.fillStyle = '#64748b'; ctx.textAlign = 'left';
-      ctx.fillText('ISO 1.5 · ' + recs.length + (recs.length === 1 ? ' cambio' : ' cambios') + ' en esta hoja', P, y + 36);
+      ctx.fillText((typeof rpiVersionApp === 'function' ? rpiVersionApp('', ' · ') : 'ISO 1.5 · ') + recs.length + (recs.length === 1 ? ' cambio' : ' cambios') + ' en esta hoja', P, y + 36);
     }
     return y + 60;
   }
@@ -417,7 +417,7 @@
       let compartido = false;
       if (navigator.canShare && navigator.canShare({ files: archivos })) {
         try {
-          await navigator.share({ files: archivos, title: 'Errores y Mejoras de Producción', text: texto });
+          await navigator.share({ files: archivos, title: (typeof rpiNombreApp === 'function' ? rpiNombreApp() : 'Errores y Mejoras de Producción'), text: texto });
           compartido = true;
         } catch (e) {
           if (e && e.name === 'AbortError') return;       // el usuario cerró el menú: no hacemos nada más

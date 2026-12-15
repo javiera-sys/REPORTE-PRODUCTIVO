@@ -1,6 +1,21 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxo0c3t9cl5y",
+      "tipo": "actualizacion",
+      "version": "2026.12.14-02",
+      "fecha": "2026-12-15T01:13:00.237Z",
+      "usuario": "javier.c",
+      "descripcion": "Personalización: el logotipo reemplaza el ícono azul del encabezado y el nombre del sistema y la etiqueta de versión se pueden editar (también en las imágenes para compartir)",
+      "archivos": [
+        "js/personalizacion.js",
+        "js/compartir.js"
+      ],
+      "creados": [],
+      "operaciones": 18,
+      "commitPadre": "8ac49f2b679b3e4a2d3be9903e80a8b3a197646f"
+    },
+    {
       "id": "act_mxnpeb9gmeif",
       "tipo": "actualizacion",
       "version": "2026.12.14-01",

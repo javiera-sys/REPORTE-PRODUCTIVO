@@ -58,6 +58,8 @@
   ];
 
   var ALTO_LOGO_DEF = 40;
+  var TITULO_DEF = 'Errores y Mejoras de Producción';
+  var VERSION_DEF = 'ISO 1.5';
 
   /* ---------- Estado ---------- */
   var guardado = vacia();     // configuración vigente (la que ven todos)
@@ -65,7 +67,7 @@
   var panelAbierto = false;
 
   function vacia() {
-    return { formato: FORMATO, colores: {}, logos: { claro: null, oscuro: null }, altoLogo: ALTO_LOGO_DEF };
+    return { formato: FORMATO, colores: {}, logos: { claro: null, oscuro: null }, altoLogo: ALTO_LOGO_DEF, textos: {} };
   }
   function clonar(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -85,6 +87,14 @@
           c.logos[k] = { data: L.data, nombre: String(L.nombre || '').slice(0, 80) };
         }
       });
+    }
+    if (raw.textos && typeof raw.textos === 'object') {
+      var tt = typeof raw.textos.titulo === 'string' ? raw.textos.titulo.trim().slice(0, 80) : '';
+      if (tt && tt !== TITULO_DEF) c.textos.titulo = tt;
+      if (typeof raw.textos.version === 'string') {
+        var vv = raw.textos.version.trim().slice(0, 20);
+        if (vv !== VERSION_DEF) c.textos.version = vv;
+      }
     }
     var alto = parseInt(raw.altoLogo, 10);
     if (alto >= 16 && alto <= 120) c.altoLogo = alto;
@@ -185,6 +195,10 @@
     }
     if (c.menuFondo) r.push('.dropdown-menu,.side-menu{background:' + c.menuFondo + ' !important}');
 
+    var hayLogo = !!(cfg.logos && (cfg.logos.claro || cfg.logos.oscuro));
+    if (hayLogo) r.push('.top-bar-left::before{display:none !important}');
+    else if (c.principal) r.push('.top-bar-left::before{background-color:' + c.principal + ' !important;box-shadow:0 4px 10px -2px rgba(' + aRgb(c.principal).join(',') + ',0.5) !important}');
+
     var css = '';
     if (root.length) css += ':root{' + root.join(';') + '}\n';
     css += r.join('\n');
@@ -240,12 +254,33 @@
     colocarLogo('#modal-session .modal', 'antes-icono', Math.min(96, Math.round(h * 1.6)), logoPara(cfg, efectivo(cfg, 'tarjetas')), 'sesion');
   }
 
+  function aplicarTextos(cfg) {
+    var h1 = document.querySelector('.top-bar-left h1');
+    if (!h1) return;
+    var t = cfg.textos || {};
+    var nodo = null;
+    for (var i = 0; i < h1.childNodes.length; i++) {
+      if (h1.childNodes[i].nodeType === 3 && h1.childNodes[i].nodeValue.trim()) { nodo = h1.childNodes[i]; break; }
+    }
+    if (nodo) {
+      if (h1.getAttribute('data-rpi-orig') === null) h1.setAttribute('data-rpi-orig', nodo.nodeValue);
+      nodo.nodeValue = t.titulo ? t.titulo + ' ' : h1.getAttribute('data-rpi-orig');
+    }
+    var b = h1.querySelector('.version-badge');
+    if (b) {
+      if (b.getAttribute('data-rpi-orig') === null) b.setAttribute('data-rpi-orig', b.textContent);
+      if (t.version === undefined) { b.textContent = b.getAttribute('data-rpi-orig'); b.style.display = ''; }
+      else if (t.version === '') { b.style.display = 'none'; }
+      else { b.textContent = t.version; b.style.display = ''; }
+    }
+  }
+
   function aplicarTema(cfg) {
     try {
       elEstilo().textContent = generarCss(cfg);
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', cfg.colores.principal || '#0f6e8c');
-      if (document.body) actualizarLogos(cfg);
+      if (document.body) { actualizarLogos(cfg); aplicarTextos(cfg); }
     } catch (e) { console.warn('[Personalización] No se pudo aplicar el tema:', e); }
   }
 
@@ -378,10 +413,10 @@
       '<div class="modal rpi-pers-box" onclick="event.stopPropagation()">' +
         '<div class="modal-header"><h2><i class="ti ti-palette"></i> PERSONALIZACIÓN</h2>' +
         '<button type="button" class="btn-ghost btn" id="rpi-pers-x" title="Cerrar sin guardar"><i class="ti ti-x"></i></button></div>' +
-        '<div class="rpi-pers-tabs"><button type="button" id="rpi-tab-colores" class="active">Colores</button><button type="button" id="rpi-tab-logos">Logotipos</button></div>' +
+        '<div class="rpi-pers-tabs"><button type="button" id="rpi-tab-colores" class="active">Colores</button><button type="button" id="rpi-tab-logos">Logotipo y nombre</button></div>' +
         '<div class="rpi-nota">Los cambios se ven al instante en esta pantalla. Solo se guardan para todos al pulsar APLICAR CAMBIOS.</div>' +
         '<div id="rpi-pers-colores">' +
-          '<div class="rpi-prev"><div class="rpi-prev-top"><span class="rpi-prev-logo"></span>Vista previa · Encabezado <span class="version-badge">ISO</span></div>' +
+          '<div class="rpi-prev"><div class="rpi-prev-top"><span class="rpi-prev-logo"></span><span class="rpi-prev-titulo">Vista previa · Encabezado</span> <span class="version-badge rpi-prev-ver">ISO</span></div>' +
             '<div class="rpi-prev-row"><button type="button" class="btn btn-navy btn-sm">Principal</button><button type="button" class="btn btn-sm">Secundario</button><button type="button" class="btn btn-green btn-sm">Completado</button><button type="button" class="btn btn-amber btn-sm">Advertencia</button></div>' +
             '<div class="rpi-prev-row"><span class="plano-terminado-badge done">Terminado</span><span class="plano-terminado-badge pendiente">Pendiente</span><span class="cancelado-badge">Cancelado</span><button type="button" class="btn-filter">Filtro</button><button type="button" class="btn-filter active">Activo</button></div>' +
             '<div class="rpi-prev-row"><input class="form-input" placeholder="Campo de formulario" tabindex="-1"></div>' +
@@ -389,7 +424,12 @@
           '</div>' + html +
         '</div>' +
         '<div id="rpi-pers-logos" style="display:none">' +
-          '<div class="rpi-nota">Formatos: PNG, JPG, SVG o WEBP. Se conservan las proporciones originales. El logotipo claro se usa sobre fondos claros y el oscuro sobre fondos oscuros; si solo subes uno, se usa en ambos casos.</div>' +
+          '<div class="rpi-logo-slot"><h4>Nombre del encabezado</h4>' +
+            '<label class="rpi-nota" for="rpi-titulo" style="display:block">Título principal (vacío = nombre original)</label>' +
+            '<input class="form-input" id="rpi-titulo" maxlength="80" placeholder="' + TITULO_DEF + '">' +
+            '<label class="rpi-nota" for="rpi-version" style="display:block;margin-top:8px">Etiqueta de versión (vacía = se oculta)</label>' +
+            '<input class="form-input" id="rpi-version" maxlength="20" placeholder="Sin etiqueta" style="max-width:200px"></div>' +
+          '<div class="rpi-nota">Formatos: PNG, JPG, SVG o WEBP. Se conservan las proporciones originales. El logotipo claro se usa sobre fondos claros y el oscuro sobre fondos oscuros; si solo subes uno, se usa en ambos casos. Al subir un logotipo, reemplaza el ícono azul del encabezado.</div>' +
           '<div class="rpi-logo-slot"><h4>Logotipo para fondos claros</h4><div class="rpi-logo-caja rpi-claro" id="rpi-caja-claro">Sin logotipo</div>' +
             '<input type="file" id="rpi-file-claro" accept="image/png,image/jpeg,image/svg+xml,image/webp" style="display:none">' +
             '<button type="button" class="btn btn-sm" id="rpi-subir-claro"><i class="ti ti-upload"></i> Subir imagen</button> ' +
@@ -446,6 +486,19 @@
     });
     var alto = document.getElementById('rpi-alto');
     alto.oninput = function () { borrador.altoLogo = parseInt(alto.value, 10); document.getElementById('rpi-alto-val').textContent = alto.value + ' px'; vistaPrevia(); };
+    var campoTitulo = document.getElementById('rpi-titulo'), campoVersion = document.getElementById('rpi-version');
+    campoTitulo.oninput = function () {
+      var v = campoTitulo.value.trim();
+      if (!borrador.textos) borrador.textos = {};
+      if (!v || v === TITULO_DEF) delete borrador.textos.titulo; else borrador.textos.titulo = v;
+      vistaPrevia();
+    };
+    campoVersion.oninput = function () {
+      var v = campoVersion.value.trim();
+      if (!borrador.textos) borrador.textos = {};
+      if (v === VERSION_DEF) delete borrador.textos.version; else borrador.textos.version = v;
+      vistaPrevia();
+    };
   }
 
   function cambiarPestana(cual) {
@@ -480,6 +533,9 @@
     refrescarLogos();
     var alto = document.getElementById('rpi-alto');
     alto.value = borrador.altoLogo || ALTO_LOGO_DEF;
+    var tx = borrador.textos || {};
+    document.getElementById('rpi-titulo').value = tx.titulo || '';
+    document.getElementById('rpi-version').value = (tx.version === undefined) ? VERSION_DEF : tx.version;
     document.getElementById('rpi-alto-val').textContent = alto.value + ' px';
   }
 
@@ -500,6 +556,14 @@
   // Vista previa en tiempo real (solo en este navegador hasta APLICAR)
   function vistaPrevia() {
     aplicarTema(borrador);
+    var pt = document.querySelector('.rpi-prev-titulo');
+    if (pt) pt.textContent = (borrador.textos && borrador.textos.titulo) || 'Vista previa · Encabezado';
+    var pv = document.querySelector('.rpi-prev-ver');
+    if (pv) {
+      var vv = borrador.textos ? borrador.textos.version : undefined;
+      pv.textContent = (vv === undefined) ? VERSION_DEF : vv;
+      pv.style.display = (vv === '') ? 'none' : '';
+    }
     var cont = document.querySelector('.rpi-prev-logo');
     if (cont) {
       cont.innerHTML = '';
@@ -650,6 +714,11 @@
 
   // Disponibles para el botón del menú lateral y para pruebas
   window.openPersonalizacion = abrirPersonalizacion;
+  window.rpiNombreApp = function () { return (guardado.textos && guardado.textos.titulo) || TITULO_DEF; };
+  window.rpiVersionApp = function (prefijo, sufijo) {
+    var v = (guardado.textos && guardado.textos.version !== undefined) ? guardado.textos.version : VERSION_DEF;
+    return v ? (prefijo || '') + v + (sufijo || '') : '';
+  };
   window.cancelarPersonalizacion = cancelarPersonalizacion;
   window.rpiPers = { generarCss: generarCss, normalizarConfig: normalizarConfig, TOKENS: TOKENS, estado: function () { return { guardado: guardado, borrador: borrador }; } };
 })();

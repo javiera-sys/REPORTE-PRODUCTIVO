@@ -12,8 +12,9 @@
   },
   "altoLogo": 40,
   "textos": {
-    "titulo": "REPORTE PRODUCTIVO"
+    "titulo": "REPORTE PRODUCTIVO",
+    "version": "ISO 12"
   },
-  "actualizado": "2026-12-15T01:31:51.532Z",
+  "actualizado": "2026-12-15T15:03:25.426Z",
   "por": "javier.c"
 }

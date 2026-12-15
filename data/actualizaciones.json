@@ -1,6 +1,24 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxp2ly2z1h3t",
+      "tipo": "actualizacion",
+      "version": "2026.12.14-05",
+      "fecha": "2026-12-15T19:04:24.779Z",
+      "usuario": "javier.c",
+      "descripcion": "Inicio de sesión: un solo logo (se oculta el ícono original cuando hay logotipo propio) y botón de ojito para ver u ocultar la contraseña en todos los campos",
+      "archivos": [
+        "js/contrasena.js",
+        "index.html",
+        "js/personalizacion.js"
+      ],
+      "creados": [
+        "js/contrasena.js"
+      ],
+      "operaciones": 3,
+      "commitPadre": "4d41e31cb0540506fc5f58b098c08b115f860c76"
+    },
+    {
       "id": "act_mxopyfhyqghw",
       "tipo": "actualizacion",
       "version": "2026.12.14-04",

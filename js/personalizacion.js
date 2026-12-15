@@ -196,7 +196,10 @@
     if (c.menuFondo) r.push('.dropdown-menu,.side-menu{background:' + c.menuFondo + ' !important}');
 
     var hayLogo = !!(cfg.logos && (cfg.logos.claro || cfg.logos.oscuro));
-    if (hayLogo) r.push('.top-bar-left::before{display:none !important}');
+    if (hayLogo) {
+      r.push('.top-bar-left::before{display:none !important}');
+      r.push('#modal-session .auth-icon-wrap{display:none !important}');
+    }
     else if (c.principal) r.push('.top-bar-left::before{background-color:' + c.principal + ' !important;box-shadow:0 4px 10px -2px rgba(' + aRgb(c.principal).join(',') + ',0.5) !important}');
 
     var css = '';

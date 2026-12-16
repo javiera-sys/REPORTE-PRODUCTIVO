@@ -2866,3 +2866,10 @@ body.is-locked .ruta-actions-row { display: none !important; }
   .pd-card-ico.is-excel,.pd-chip.is-excel{background:color-mix(in srgb,var(--green) 14%,#fff);color:color-mix(in srgb,var(--green) 80%,#000)}
   .pd-card-ico.is-pdf,.pd-chip.is-pdf{background:color-mix(in srgb,var(--red) 12%,#fff);color:color-mix(in srgb,var(--red) 85%,#000)}
 }
+
+
+/* ===== Procesos de Diseño: celdas con varios renglones se ven como lista ===== */
+.pd-table td.pd-td-lista{white-space:normal;vertical-align:middle;min-width:170px;max-width:340px}
+.pd-table td .pd-cell-lista{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
+.pd-table td .pd-cell-area{resize:vertical;min-height:38px;line-height:1.45;white-space:pre;overflow:auto}
+@media (max-width:640px){.pd-table td.pd-td-lista{min-width:150px;max-width:240px}}

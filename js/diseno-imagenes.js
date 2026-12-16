@@ -492,6 +492,11 @@
     headers.forEach(function (h, c) { ws.getColumn(c + 1).width = anchoCol[c]; });
     ws.getRow(1).font = { bold: true };
     filas.forEach(function (f, i) {
+      headers.forEach(function (h, c) {
+        if (typeof f[h] === 'string' && f[h].indexOf('\n') >= 0) ws.getRow(i + 2).getCell(c + 1).alignment = { wrapText: true, vertical: 'top' };
+      });
+    });
+    filas.forEach(function (f, i) {
       if (altoFilaPx[i]) {
         var fila = ws.getRow(i + 2);
         fila.height = Math.round(altoFilaPx[i] * 0.75 * 100) / 100;

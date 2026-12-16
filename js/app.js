@@ -3084,6 +3084,14 @@ function renderPdTable() {
   tbody.innerHTML = rows.map((row, rIdx) => {
     const cells = headers.map(h => {
       const val = row[h] !== undefined ? row[h] : '';
+      const textoLista = (typeof val === 'string') ? val.replace(/^\s+|\s+$/g, '') : '';
+      if (textoLista.indexOf('\n') >= 0) {
+        const imgsLista = (typeof pdHtmlImagenesCelda === 'function') ? pdHtmlImagenesCelda(row, h) : '';
+        if (isEditableMode) {
+          return `<td class="pd-td-lista"><textarea class="pd-cell-input pd-cell-area" rows="${Math.min(8, textoLista.split('\n').length)}" onchange="editPdCell(${rIdx}, '${h.replace(/'/g, "\\'")}', this.value)">\n${escHtml(val)}</textarea>${imgsLista}</td>`;
+        }
+        return `<td class="pd-td-lista"><span class="pd-cell-static pd-cell-lista">${escHtml(textoLista)}</span>${imgsLista}</td>`;
+      }
       if (isEditableMode) {
         return `<td><input class="pd-cell-input" value="${escHtml(val).replace(/"/g, '&quot;')}" onchange="editPdCell(${rIdx}, '${h.replace(/'/g, "\\'")}', this.value)">${typeof pdHtmlImagenesCelda === 'function' ? pdHtmlImagenesCelda(row, h) : ''}</td>`;
       }

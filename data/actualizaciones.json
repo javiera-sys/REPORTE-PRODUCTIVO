@@ -1,6 +1,22 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxqlws0539mp",
+      "tipo": "actualizacion",
+      "version": "2026.12.15-10",
+      "fecha": "2026-12-16T20:52:28.997Z",
+      "usuario": "javier.c",
+      "descripcion": "Procesos de Diseño: las celdas de Excel con varios renglones (por ejemplo listas de códigos) se muestran como lista y ya no ensanchan la columna; se editan en un cuadro de varias líneas y se exportan con sus renglones",
+      "archivos": [
+        "js/app.js",
+        "css/styles.css",
+        "js/diseno-imagenes.js"
+      ],
+      "creados": [],
+      "operaciones": 3,
+      "commitPadre": "55e663c4d31e4e288ed3c25b28c84228f7adb7c9"
+    },
+    {
       "id": "act_mxqaa1wkc54d",
       "tipo": "actualizacion",
       "version": "2026.12.15-09",

@@ -1,6 +1,24 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxqaa1wkc54d",
+      "tipo": "actualizacion",
+      "version": "2026.12.15-09",
+      "fecha": "2026-12-16T15:26:52.964Z",
+      "usuario": "javier.c",
+      "descripcion": "El buscador principal también busca en Procesos de Diseño (nombre, archivo, descripción y contenido de las tablas Excel) y muestra los resultados debajo; al tocar uno abre la ficha y resalta la fila",
+      "archivos": [
+        "js/diseno-busqueda.js",
+        "index.html",
+        "js/app.js"
+      ],
+      "creados": [
+        "js/diseno-busqueda.js"
+      ],
+      "operaciones": 3,
+      "commitPadre": "8fb74b1916aab2e69e0780d157fcd6c5f2037458"
+    },
+    {
       "id": "act_mxq5ee3pvqq4",
       "tipo": "actualizacion",
       "version": "2026.12.15-08",

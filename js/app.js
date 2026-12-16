@@ -1541,6 +1541,7 @@ function normalizeSearch(s){
 }
 
 function filterItems(){
+  if (typeof pdBuscarGlobal === 'function') pdBuscarGlobal();
   if (typeof histAjustarPorBusqueda === 'function' && histAjustarPorBusqueda()) return;
   const rawQ = document.getElementById('search-input').value;
   const q = normalizeSearch(rawQ.trim());

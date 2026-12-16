@@ -1,6 +1,21 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxq5ee3pvqq4",
+      "tipo": "actualizacion",
+      "version": "2026.12.15-08",
+      "fecha": "2026-12-16T13:10:17.317Z",
+      "usuario": "javier.c",
+      "descripcion": "Procesos de Diseño: lista de apartados rediseñada en tarjetas alineadas (cuadrícula responsiva, ícono y etiqueta por tipo, acciones dentro de la tarjeta, nombres completos)",
+      "archivos": [
+        "js/app.js",
+        "css/styles.css"
+      ],
+      "creados": [],
+      "operaciones": 2,
+      "commitPadre": "5676520ed57036635abbcc8a3ce34108088d676b"
+    },
+    {
       "id": "act_mxppcrgyeqtv",
       "tipo": "actualizacion",
       "version": "2026.12.15-07",

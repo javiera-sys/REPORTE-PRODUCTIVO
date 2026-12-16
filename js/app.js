@@ -2761,19 +2761,25 @@ function renderPdSubmoduleList() {
     const subtitle = isExcel
       ? `Excel · ${sm.rows.length} registro(s) · ${sm.headers.length} columna(s)`
       : `PDF · ${sm.pdfContent ? (sm.pdfName || 'archivo cargado') : 'sin archivo todavía'}`;
+    const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+    const detalle = isExcel
+      ? `${plural(sm.rows.length, 'registro', 'registros')} · ${plural(sm.headers.length, 'columna', 'columnas')}`
+      : (sm.pdfContent ? (sm.pdfName || 'Archivo cargado') : 'Sin archivo todavía');
     return `
-    <div data-pd-submodule-id="${sm.id}" data-pd-search-text="${escHtml(sm.label)}" style="display:flex; align-items:stretch; gap:6px; ${busy ? 'opacity:0.55;' : ''}">
-      <button class="btn" style="justify-content:flex-start; flex:1; min-height:56px; text-align:left;" onclick="openPdSubmodule('${sm.id}')" ${busy ? 'disabled' : ''}>
-        <i class="ti ${icon}" style="font-size:18px; margin-right:6px;"></i>
-        <span style="display:flex; flex-direction:column; align-items:flex-start;">
-          <span style="font-weight:700;">${escHtml(sm.label)}</span>
-          <span style="font-weight:400; font-size:11px; color:var(--color-text-secondary);">${escHtml(subtitle)}</span>
+    <div class="pd-card${busy ? ' is-busy' : ''}" data-pd-submodule-id="${sm.id}" data-pd-search-text="${escHtml(sm.label)}">
+      <button type="button" class="pd-card-main" onclick="openPdSubmodule('${sm.id}')" ${busy ? 'disabled' : ''}>
+        <span class="pd-card-ico ${isExcel ? 'is-excel' : 'is-pdf'}"><i class="ti ${icon}"></i></span>
+        <span class="pd-card-txt">
+          <span class="pd-card-title">${escHtml(sm.label)}</span>
+          <span class="pd-card-meta"><span class="pd-chip ${isExcel ? 'is-excel' : 'is-pdf'}">${isExcel ? 'EXCEL' : 'PDF'}</span><span class="pd-card-sub">${escHtml(detalle)}</span></span>
         </span>
+        <i class="ti ti-chevron-right pd-card-go"></i>
       </button>
       ${isEditableMode ? `
-        <button class="btn btn-ghost" title="Editar nombre/tipo" onclick="renamePdSubmodule('${sm.id}')" ${busy ? 'disabled' : ''}><i class="ti ti-pencil"></i></button>
-        <button class="btn btn-danger-ghost" title="Eliminar apartado" onclick="deletePdSubmodule('${sm.id}')" ${busy ? 'disabled' : ''}>${busy ? '<i class="ti ti-loader"></i>' : '<i class="ti ti-trash"></i>'}</button>
-      ` : ''}
+      <div class="pd-card-actions">
+        <button type="button" class="pd-act" title="Editar nombre/tipo" aria-label="Editar nombre o tipo" onclick="renamePdSubmodule('${sm.id}')" ${busy ? 'disabled' : ''}><i class="ti ti-pencil"></i></button>
+        <button type="button" class="pd-act pd-act-del" title="Eliminar apartado" aria-label="Eliminar apartado" onclick="deletePdSubmodule('${sm.id}')" ${busy ? 'disabled' : ''}>${busy ? '<i class="ti ti-loader"></i>' : '<i class="ti ti-trash"></i>'}</button>
+      </div>` : ''}
     </div>`;
   }).join('');
 

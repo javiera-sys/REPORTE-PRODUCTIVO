@@ -244,8 +244,13 @@
       });
     }
     if (!f.rows || !f.rows.length) return Promise.reject(new Error('Esta ficha todavía no tiene datos de Excel.'));
+    if (typeof pdTieneImagenes === 'function' && pdTieneImagenes(f) && typeof pdConstruirXlsxConImagenes === 'function') {
+      return pdConstruirXlsxConImagenes(f).then(function (r) {
+        return new File([r.blob], nombreSeguro(f.label, '.xlsx'), { type: MIME_XLSX });
+      });
+    }
     if (typeof XLSX === 'undefined') return Promise.reject(new Error('No se pudo cargar la librería de Excel. Revisa tu conexión a internet.'));
-    var ws = XLSX.utils.json_to_sheet(f.rows, { header: f.headers });
+    var ws = XLSX.utils.json_to_sheet(typeof pdFilasLimpias === 'function' ? pdFilasLimpias(f) : f.rows, { header: f.headers });
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, String(f.label).slice(0, 31));
     var out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });

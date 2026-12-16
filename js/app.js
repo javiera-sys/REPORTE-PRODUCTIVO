@@ -2992,8 +2992,10 @@ function handlePdImport(e) {
         return;
       }
 
+      const filasPrevias = sm.rows;
       sm.headers = headers;
       sm.rows = dataRows;
+      if (typeof pdImportarImagenesExcel === 'function') pdImportarImagenesExcel(sm, ev.target.result, ws, rows, filasPrevias, headers);
       const bytes = new Uint8Array(ev.target.result);
       let binary = '';
       const chunk = 0x8000;
@@ -3076,9 +3078,9 @@ function renderPdTable() {
     const cells = headers.map(h => {
       const val = row[h] !== undefined ? row[h] : '';
       if (isEditableMode) {
-        return `<td><input class="pd-cell-input" value="${escHtml(val).replace(/"/g, '&quot;')}" onchange="editPdCell(${rIdx}, '${h.replace(/'/g, "\\'")}', this.value)"></td>`;
+        return `<td><input class="pd-cell-input" value="${escHtml(val).replace(/"/g, '&quot;')}" onchange="editPdCell(${rIdx}, '${h.replace(/'/g, "\\'")}', this.value)">${typeof pdHtmlImagenesCelda === 'function' ? pdHtmlImagenesCelda(row, h) : ''}</td>`;
       }
-      return `<td><span class="pd-cell-static">${escHtml(val)}</span></td>`;
+      return `<td><span class="pd-cell-static">${escHtml(val)}</span>${typeof pdHtmlImagenesCelda === 'function' ? pdHtmlImagenesCelda(row, h) : ''}</td>`;
     }).join('');
     const delCell = isEditableMode ? `<td><button class="btn-ghost btn" title="Eliminar fila" style="padding:4px;min-height:auto;" onclick="deletePdRow(${rIdx})"><i class="ti ti-trash" style="font-size:13px;color:var(--red)"></i></button></td>` : '';
     return '<tr>' + cells + delCell + '</tr>';
@@ -3302,7 +3304,7 @@ function deletePdColumn(colIdx) {
   const colName = sm.headers[colIdx];
   if (!confirm(`¿Eliminar la columna "${colName}"? Se quitará de todas las filas al guardar.`)) return;
   sm.headers.splice(colIdx, 1);
-  sm.rows.forEach(r => { delete r[colName]; });
+  sm.rows.forEach(r => { delete r[colName]; if (r.__imgs) delete r.__imgs[colName]; });
   renderPdTable();
 }
 
@@ -3371,7 +3373,8 @@ function exportPdExcelRebuilt() {
     alert(`No hay datos en "${sm.label}" para exportar todavía.`);
     return;
   }
-  const ws = XLSX.utils.json_to_sheet(sm.rows, { header: sm.headers });
+  if (typeof pdTieneImagenes === 'function' && pdTieneImagenes(sm) && typeof pdExportarConImagenes === 'function') { pdExportarConImagenes(sm); return; }
+  const ws = XLSX.utils.json_to_sheet(typeof pdFilasLimpias === 'function' ? pdFilasLimpias(sm) : sm.rows, { header: sm.headers });
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, sm.label.slice(0, 31));
   const fechaHoy = new Date().toISOString().slice(0, 10);
@@ -4487,6 +4490,33 @@ async function pushToGithub() {
           const b64 = sm.excelOriginal.split(',', 2)[1];
           const repoPath = baseDir + 'data/images/' + fileName;
           addBlobEntry(repoPath, b64, () => { sm.excelOriginal = 'data/images/' + fileName; });
+        }
+        if (Array.isArray(sm.rows)) {
+          for (const filaImg of sm.rows) {
+            if (!filaImg || !filaImg.__imgs || typeof filaImg.__imgs !== 'object') continue;
+            for (const colImg of Object.keys(filaImg.__imgs)) {
+              const listaImg = filaImg.__imgs[colImg];
+              if (!Array.isArray(listaImg)) continue;
+              for (let q = 0; q < listaImg.length; q++) {
+                const im = listaImg[q];
+                if (!im || typeof im.src !== 'string' || !im.src.startsWith('data:image')) continue;
+                const yaSubidaImg = imagenesSubidas.get(im.src);
+                if (yaSubidaImg) {
+                  yaSubidaImg.alias.push(() => { im.src = 'data/images/' + yaSubidaImg.fileName; });
+                } else {
+                  const iExt = extFromDataUri(im.src);
+                  const iName = `procimg_${sm.id}_${uid()}.${iExt}`;
+                  const iB64 = im.src.split(',', 2)[1];
+                  const entradaImg = { fileName: iName, alias: [] };
+                  imagenesSubidas.set(im.src, entradaImg);
+                  addBlobEntry(baseDir + 'data/images/' + iName, iB64, () => {
+                    im.src = 'data/images/' + iName;
+                    entradaImg.alias.forEach(fn => fn());
+                  });
+                }
+              }
+            }
+          }
         }
         if (Array.isArray(sm.descImagenes)) {
           for (let k = 0; k < sm.descImagenes.length; k++) {

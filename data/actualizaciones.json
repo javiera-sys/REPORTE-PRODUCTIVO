@@ -1,6 +1,25 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxppcrgyeqtv",
+      "tipo": "actualizacion",
+      "version": "2026.12.15-07",
+      "fecha": "2026-12-16T05:41:07.474Z",
+      "usuario": "javier.c",
+      "descripcion": "Procesos de Diseño: al importar un Excel se reconocen sus imágenes (flotantes y en celda), se muestran en su fila y columna sin deformarse, se amplían al tocarlas y se conservan al exportar, guardar y volver a importar",
+      "archivos": [
+        "js/diseno-imagenes.js",
+        "index.html",
+        "js/app.js",
+        "js/diseno-extra.js"
+      ],
+      "creados": [
+        "js/diseno-imagenes.js"
+      ],
+      "operaciones": 9,
+      "commitPadre": "40de9cb071d9aed33a2524d5f57c8113a645137e"
+    },
+    {
       "id": "act_mxp371176mjv",
       "tipo": "actualizacion",
       "version": "2026.12.14-06",

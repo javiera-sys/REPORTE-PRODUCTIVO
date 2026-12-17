@@ -1,6 +1,24 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxrkqet5u2wy",
+      "tipo": "actualizacion",
+      "version": "2026.12.15-11",
+      "fecha": "2026-12-17T13:07:18.521Z",
+      "usuario": "javier.c",
+      "descripcion": "Ordenar muebles arrastrando (mouse, dedo y teclado) en lugar de las flechas arriba/abajo, con hueco punteado, autodesplazamiento y cancelar con Esc",
+      "archivos": [
+        "js/arrastrar-mueble.js",
+        "index.html",
+        "js/app.js"
+      ],
+      "creados": [
+        "js/arrastrar-mueble.js"
+      ],
+      "operaciones": 3,
+      "commitPadre": "d2eeb09d39d0df279313f6fe16c68fd0b12db210"
+    },
+    {
       "id": "act_mxqlws0539mp",
       "tipo": "actualizacion",
       "version": "2026.12.15-10",

@@ -1931,8 +1931,7 @@ function renderNave(nave, index, total){
         <span class="nave-title">${nave.consola}</span>
       </div>
       <div class="nave-header-right only-editable">
-        ${index > 0 ? `<button class="hbtn" onclick="moveNaveUp(${index})" title="Mover arriba"><i class="ti ti-arrow-up"></i></button>` : ''}
-        ${index < total - 1 ? `<button class="hbtn" onclick="moveNaveDown(${index})" title="Mover abajo"><i class="ti ti-arrow-down"></i></button>` : ''}
+        <button type="button" class="hbtn nave-drag-handle" data-nave-id="${nave.id}" data-index="${index}" title="Arrastra para mover este mueble (con el teclado: flechas arriba y abajo)" aria-label="Mover mueble. Arrastra con el mouse o el dedo; con el teclado usa las flechas arriba y abajo"><i class="ti ti-grip-vertical"></i></button>
         ${nave.models.length > 1 ? `<button class="hbtn" onclick="openSplitNave('${nave.id}')" title="Separar modelos a un mueble nuevo (conserva los cambios)"><i class="ti ti-arrows-split-2"></i> Separar</button>` : ''}
         <button class="hbtn" onclick="openEditNaveHeader('${nave.id}')" title="Editar Cabecera"><i class="ti ti-pencil"></i></button>
         <button class="hbtn" onclick="openAddItem('${nave.id}','mejora')"><i class="ti ti-plus"></i> Elemento</button>

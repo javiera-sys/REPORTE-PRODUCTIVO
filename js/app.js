@@ -6310,7 +6310,7 @@ async function generateStatsPDF() {
           <tbody>${modelosRows}</tbody>
       </table>
 
-      <div style="font-size:12px; color:#64748b; margin-top:40px;">* Fin del reporte. Resumen ejecutivo generado automáticamente por el Dashboard de Estadísticas.</div>
+      <div style="font-size:12px; color:#64748b; margin-top:40px;">* Fin del reporte. Resumen ejecutivo generado automáticamente por Estadísticas.</div>
   `;
 
   try {

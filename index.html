@@ -22,6 +22,7 @@
 <script src="js/catalogos.js"></script>
 <script src="js/redaccion.js"></script>
 <script src="js/contrasena.js"></script>
+<script src="js/calendario.js"></script>
 <script src="js/arrastrar-mueble.js"></script>
 <script src="js/diseno-busqueda.js"></script>
 <script src="js/diseno-imagenes.js"></script>
@@ -186,7 +187,8 @@
       <button type="button" class="btn only-editable admin-principal-only" id="main-gh-revert-btn" onclick="closeSideMenu(); quickRevertGithub()" style="background:var(--color-text-secondary, #6b7280);color:#fff;"><i class="ti ti-history" aria-hidden="true"></i> Restaurar última versión</button>
       <button type="button" class="btn btn-navy only-editable admin-principal-only" onclick="closeSideMenu(); openActualizador()"><i class="ti ti-file-code" aria-hidden="true"></i> Actualizador de código</button>
       <button type="button" class="btn btn-purple admin-principal-only" onclick="closeSideMenu(); openPersonalizacion()"><i class="ti ti-palette" aria-hidden="true"></i> Personalización</button>
-      <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openDashboard()"><i class="ti ti-chart-bar" aria-hidden="true"></i> Dashboard de Estadísticas</button>
+      <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openDashboard()"><i class="ti ti-chart-bar" aria-hidden="true"></i> Estadísticas</button>
+      <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openCalendarioActividades()"><i class="ti ti-calendar-event" aria-hidden="true"></i> Calendario de actividades</button>
       <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openExport('pdf')"><i class="ti ti-file-text" aria-hidden="true"></i> Exportar PDF Final</button>
       <button type="button" class="btn" id="btn-download-offline" onclick="closeSideMenu(); downloadOfflineVersion()" style="background:var(--color-text-secondary, #6b7280);color:#fff;"><i class="ti ti-cloud-download" aria-hidden="true"></i> Descargar versión offline</button>
       <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openProcesosDiseno()"><i class="ti ti-clipboard-list" aria-hidden="true"></i> Procesos de diseño</button>
@@ -368,7 +370,7 @@
 <div class="modal-bg" id="modal-dashboard" onclick="if(event.target===this) closeModal('modal-dashboard')">
   <div class="modal dashboard-modal" onclick="event.stopPropagation()">
     <div class="dash-header">
-      <h2 style="margin:0; display:flex; align-items:center; gap:8px;"><i class="ti ti-chart-pie" style="color:var(--accent)"></i> Dashboard de Estadísticas</h2>
+      <h2 style="margin:0; display:flex; align-items:center; gap:8px;"><i class="ti ti-chart-pie" style="color:var(--accent)"></i> Estadísticas</h2>
       <div style="display:flex; gap:10px;">
         <button type="button" class="btn btn-green" onclick="generateStatsPDF()"><i class="ti ti-file-type-pdf"></i> Generar Reporte Estadístico</button>
         <button type="button" class="btn-ghost btn" onclick="closeModal('modal-dashboard')"><i class="ti ti-x"></i></button>
@@ -376,10 +378,6 @@
     </div>
 
     <div class="dash-content">
-      <div class="calendar-section">
-        <div id="calendar-view"></div>
-      </div>
-
       <div class="charts-section">
         <div class="chart-container">
           <h3 style="margin-top:0; font-size:14px; color:var(--color-text-secondary);">1. Tipo de Reporte</h3>

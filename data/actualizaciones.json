@@ -1,6 +1,24 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxt11fr1baf7",
+      "tipo": "actualizacion",
+      "version": "2026.12.15-12",
+      "fecha": "2026-12-18T13:31:32.989Z",
+      "usuario": "javier.c",
+      "descripcion": "El calendario sale del Dashboard y pasa a ser «Calendario de actividades» (pantalla completa tipo Google Calendar: Mes, Semana y Agenda); «Dashboard de Estadísticas» se renombra «Estadísticas»",
+      "archivos": [
+        "js/calendario.js",
+        "index.html",
+        "js/app.js"
+      ],
+      "creados": [
+        "js/calendario.js"
+      ],
+      "operaciones": 6,
+      "commitPadre": "e63179645f1889562d6a454728db58ad62dbb91c"
+    },
+    {
       "id": "act_mxrkqet5u2wy",
       "tipo": "actualizacion",
       "version": "2026.12.15-11",

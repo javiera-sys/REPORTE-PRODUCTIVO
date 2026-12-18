@@ -1,6 +1,23 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxtd3e7eqo48",
+      "tipo": "actualizacion",
+      "version": "2026.12.18-01",
+      "fecha": "2026-12-18T19:08:59.690Z",
+      "usuario": "javier.c",
+      "descripcion": "Tabla Excel de Procesos de Diseño en pantalla completa con desplazamiento propio, filtros tipo Excel y botón para fijar títulos.",
+      "archivos": [
+        "js/tabla-excel.js",
+        "index.html"
+      ],
+      "creados": [
+        "js/tabla-excel.js"
+      ],
+      "operaciones": 2,
+      "commitPadre": "5720ba741bfede513d9ae95679a71f8b44eb3169"
+    },
+    {
       "id": "act_mxt11fr1baf7",
       "tipo": "actualizacion",
       "version": "2026.12.15-12",

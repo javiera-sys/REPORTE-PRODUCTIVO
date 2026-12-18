@@ -1,6 +1,23 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxtdyohsl567",
+      "tipo": "actualizacion",
+      "version": "2026.12.18-02",
+      "fecha": "2026-12-18T19:33:19.360Z",
+      "usuario": "javier.c",
+      "descripcion": "Dashboard de Estadísticas: una sola fuente de cálculo, gráficos rediseñados, conclusiones dinámicas, modelos sin duplicar y reporte PDF idéntico a pantalla.",
+      "archivos": [
+        "js/estadisticas.js",
+        "index.html"
+      ],
+      "creados": [
+        "js/estadisticas.js"
+      ],
+      "operaciones": 2,
+      "commitPadre": "8d2c037e15fe27ee1f830ceb0fa0bb7efd94a843"
+    },
+    {
       "id": "act_mxtd3e7eqo48",
       "tipo": "actualizacion",
       "version": "2026.12.18-01",

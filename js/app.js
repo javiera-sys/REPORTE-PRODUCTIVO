@@ -209,6 +209,14 @@ function sanitizeRichHTML(html) {
         });
         return el;
       }
+      if (tag === 'SPAN' && /font-weight\s*:\s*(bold|[6-9]00)/i.test(node.getAttribute('style') || '')) {
+        const el = document.createElement('strong');
+        node.childNodes.forEach(ch => {
+          const clean = walk(ch);
+          if (clean) el.appendChild(clean);
+        });
+        return el;
+      }
       const frag = document.createDocumentFragment();
       node.childNodes.forEach(ch => {
         const clean = walk(ch);
@@ -231,7 +239,7 @@ function sanitizeRichHTML(html) {
 
 function hasRichHTML(str) {
   if (!str) return false;
-  return /<(strong|b|em|i|u|br|div)[\s>]/i.test(String(str));
+  return /<(strong|b|em|i|u|br|div|p|span)[\s/>]/i.test(String(str));
 }
 
 function stripHTML(html) {
@@ -441,12 +449,14 @@ function _rteBuildToolbar(editor, toolbar) {
   bRedo.addEventListener('click', () => _rteExec(editor, 'redo'));
   toolbar.appendChild(bUndo);
   toolbar.appendChild(bRedo);
-  if (typeof crearBotonMejorarTexto === 'function') { toolbar.appendChild(sep()); toolbar.appendChild(crearBotonMejorarTexto(editor)); }
 
   const sync = () => _rteSyncToolbarState(editor, toolbar);
   editor.addEventListener('keyup', sync);
   editor.addEventListener('mouseup', sync);
-  editor.addEventListener('focus', sync);
+  editor.addEventListener('focus', () => {
+    try { document.execCommand('styleWithCSS', false, false); } catch (e) {}
+    sync();
+  });
   editor.addEventListener('input', sync);
   document.addEventListener('selectionchange', () => {
     if (document.activeElement === editor) sync();

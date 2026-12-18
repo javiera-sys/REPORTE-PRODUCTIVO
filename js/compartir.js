@@ -66,15 +66,53 @@
   }
 
   /* ---------- Datos: convertir un cambio en un "registro" simple ---------- */
-  function aTexto(html) {
-    if (html == null || html === '') return '';
+  const BLOQUES_HTML = new Set(['DIV', 'P', 'LI', 'UL', 'OL', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TR', 'BLOCKQUOTE']);
+
+  function extraerSegmentos(html) {
+    if (html == null || html === '') return [];
     let s = String(html);
-    try { if (typeof renderDescripcion === 'function') s = renderDescripcion(s); } catch (e) {}
-    const d = new DOMParser().parseFromString(s, 'text/html').body;   // documento inerte: no ejecuta nada
-    d.querySelectorAll('li').forEach(li => li.prepend('• '));
-    d.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
-    d.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6,tr').forEach(b => b.append('\n'));
-    return (d.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (typeof renderDescripcion === 'function') {
+      try { s = renderDescripcion(s); } catch (e) {}
+    } else if (!/<(strong|b|em|i|u|br|div|p|span|ul|ol|li)[\s/>]/i.test(s)) {
+      s = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+    }
+    const doc = new DOMParser().parseFromString('<div>' + s + '</div>', 'text/html');
+    const root = doc.body.firstChild || doc.body;
+    const raw = [];
+    const push = (t, b) => {
+      if (!t) return;
+      if (raw.length && raw[raw.length - 1].b === !!b) raw[raw.length - 1].t += t;
+      else raw.push({ t: t, b: !!b });
+    };
+    const finSalto = () => !raw.length || raw[raw.length - 1].t.endsWith('\n');
+
+    const walk = (node, bold) => {
+      if (node.nodeType === 3) {
+        const val = (node.nodeValue || '').replace(/\r\n?/g, '\n').replace(/\u00A0/g, ' ');
+        if (val) push(val, bold);
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      const tag = node.tagName.toUpperCase();
+      if (tag === 'SCRIPT' || tag === 'STYLE') return;
+      if (tag === 'BR') { push('\n', false); return; }
+      const esBloque = BLOQUES_HTML.has(tag);
+      if (esBloque && !finSalto()) push('\n', false);
+      if (tag === 'LI') push('• ', false);
+      const stAttr = node.getAttribute('style') || '';
+      const esBold = bold || tag === 'STRONG' || tag === 'B' || /font-weight\s*:\s*(bold|[6-9]00)/i.test(stAttr);
+      node.childNodes.forEach(ch => walk(ch, esBold));
+      if (esBloque && !finSalto()) push('\n', false);
+    };
+
+    root.childNodes.forEach(ch => walk(ch, false));
+    return raw;
+  }
+
+  function aTexto(html) {
+    const segs = extraerSegmentos(html);
+    if (!segs.length) return '';
+    return segs.map(s => s.t).join('').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   }
 
   function imgsValidas(arr) {
@@ -97,6 +135,7 @@
       estado: estadoItem(it),
       title: it.title || '(sin título)',
       desc: aTexto(it.desc),
+      descHtml: it.desc == null ? '' : String(it.desc),
       fecha: (typeof formatDateEs === 'function') ? formatDateEs(it.fecha) : (it.fecha || ''),
       contexto: [n.nave, n.consola].filter(Boolean).join(' · '),
       modelos: modelos,
@@ -116,6 +155,7 @@
       estado: todo ? 'TERMINADO' : '',
       title: pg.title || '(sin título)',
       desc: aTexto(pg.desc),
+      descHtml: pg.desc == null ? '' : String(pg.desc),
       fecha: pg.createdAt ? new Date(pg.createdAt).toLocaleDateString('es-MX', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '',
       contexto: '',
       modelos: [],
@@ -131,6 +171,7 @@
       estado: ru.terminado === true ? 'TERMINADO' : 'PENDIENTE',
       title: ru.titulo || '(sin título)',
       desc: aTexto(ru.descripcion),
+      descHtml: ru.descripcion == null ? '' : String(ru.descripcion),
       fecha: ru.createdAt ? new Date(ru.createdAt).toLocaleDateString('es-MX', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '',
       contexto: '',
       modelos: [],
@@ -183,6 +224,138 @@
       lineas[maxLineas - 1] = ult.trimEnd() + '…';
     }
     return lineas;
+  }
+
+  function agregarSegs(dest, nuevos) {
+    const copia = dest.map(s => ({ t: s.t, b: s.b }));
+    nuevos.forEach(s => {
+      if (!s.t) return;
+      if (copia.length && copia[copia.length - 1].b === s.b) copia[copia.length - 1].t += s.t;
+      else copia.push({ t: s.t, b: s.b });
+    });
+    return copia;
+  }
+
+  function medirSegs(ctx, segs, fontN, fontB) {
+    let w = 0;
+    for (let i = 0; i < segs.length; i++) {
+      ctx.font = segs[i].b ? fontB : fontN;
+      w += ctx.measureText(segs[i].t).width;
+    }
+    return w;
+  }
+
+  function tokenizarParrafo(par) {
+    const palabras = [];
+    let actual = [];
+    par.forEach(seg => {
+      seg.t.split(/(\s+)/).forEach(p => {
+        if (!p) return;
+        if (/^\s+$/.test(p)) {
+          if (actual.length) { palabras.push(actual); actual = []; }
+        } else {
+          if (actual.length && actual[actual.length - 1].b === seg.b) actual[actual.length - 1].t += p;
+          else actual.push({ t: p, b: seg.b });
+        }
+      });
+    });
+    if (actual.length) palabras.push(actual);
+    return palabras;
+  }
+
+  function envolverRico(ctx, html, maxW, maxLineas, fontN, fontB) {
+    const raw = extraerSegmentos(html);
+    if (!raw.length) return [];
+    const parrafos = [[]];
+    raw.forEach(seg => {
+      seg.t.split('\n').forEach((trozo, idx) => {
+        if (idx > 0) parrafos.push([]);
+        if (trozo) {
+          const cur = parrafos[parrafos.length - 1];
+          if (cur.length && cur[cur.length - 1].b === seg.b) cur[cur.length - 1].t += trozo;
+          else cur.push({ t: trozo, b: seg.b });
+        }
+      });
+    });
+
+    const tokenizados = parrafos.map(tokenizarParrafo);
+    while (tokenizados.length && !tokenizados[0].length) tokenizados.shift();
+    while (tokenizados.length && !tokenizados[tokenizados.length - 1].length) tokenizados.pop();
+    if (!tokenizados.length) return [];
+
+    const lineas = [];
+    let prevVacio = false;
+    tokenizados.forEach(pals => {
+      if (!pals.length) {
+        if (!prevVacio) { lineas.push([]); prevVacio = true; }
+        return;
+      }
+      prevVacio = false;
+      let linea = [];
+      pals.forEach(pal => {
+        if (!linea.length) {
+          if (medirSegs(ctx, pal, fontN, fontB) <= maxW) { linea = pal; return; }
+        } else {
+          const espB = linea[linea.length - 1].b && pal[0].b;
+          const prueba = agregarSegs(agregarSegs(linea, [{ t: ' ', b: espB }]), pal);
+          if (medirSegs(ctx, prueba, fontN, fontB) <= maxW) { linea = prueba; return; }
+          lineas.push(linea);
+          if (medirSegs(ctx, pal, fontN, fontB) <= maxW) { linea = pal; return; }
+        }
+        let trozo = [];
+        for (const seg of pal) {
+          for (const ch of seg.t) {
+            const cand = agregarSegs(trozo, [{ t: ch, b: seg.b }]);
+            if (trozo.length && medirSegs(ctx, cand, fontN, fontB) > maxW) {
+              lineas.push(trozo);
+              trozo = [{ t: ch, b: seg.b }];
+            } else {
+              trozo = cand;
+            }
+          }
+        }
+        linea = trozo;
+      });
+      if (linea.length) lineas.push(linea);
+    });
+
+    while (lineas.length && !lineas[lineas.length - 1].length) lineas.pop();
+    if (maxLineas && lineas.length > maxLineas) {
+      lineas.length = maxLineas;
+      while (lineas.length > 1 && !lineas[lineas.length - 1].length) lineas.pop();
+      let ult = lineas[lineas.length - 1].map(s => ({ t: s.t, b: s.b }));
+      const limpiarFinal = () => {
+        while (ult.length) {
+          const u = ult[ult.length - 1];
+          u.t = u.t.replace(/\s+$/, '');
+          if (!u.t) ult.pop(); else break;
+        }
+      };
+      limpiarFinal();
+      const conPuntos = () => agregarSegs(ult, [{ t: '…', b: ult.length ? ult[ult.length - 1].b : false }]);
+      while (ult.length && medirSegs(ctx, conPuntos(), fontN, fontB) > maxW) {
+        const u = ult[ult.length - 1];
+        const arr = Array.from(u.t);
+        arr.pop();
+        u.t = arr.join('');
+        limpiarFinal();
+      }
+      lineas[lineas.length - 1] = ult.length ? conPuntos() : [{ t: '…', b: false }];
+    }
+    return lineas;
+  }
+
+  function dibujarLineaRica(ctx, segs, x, y, fontN, fontB, colN, colB) {
+    let cx = x;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      ctx.font = s.b ? fontB : fontN;
+      ctx.fillStyle = s.b ? colB : colN;
+      ctx.fillText(s.t, cx, y);
+      cx += ctx.measureText(s.t).width;
+    }
   }
 
   function cargarImg(src) {
@@ -241,7 +414,17 @@
     y += 22;
     if (!seco) { ctx.fillStyle = col; ctx.fillRect(P, y, 120, 6); }
     y += 6 + 12;
-    if (rec.desc) { bloque('400 34px ' + F, '#334155', rec.desc, 14, 48); y += 20; }
+    const descUno = (rec.descHtml != null && rec.descHtml !== '') ? rec.descHtml : rec.desc;
+    if (descUno) {
+      const lsDesc = envolverRico(ctx, descUno, ancho, 14, '400 34px ' + F, '800 34px ' + F);
+      if (lsDesc.length) {
+        lsDesc.forEach(l => {
+          y += 48;
+          if (!seco && l.length) dibujarLineaRica(ctx, l, P, y, '400 34px ' + F, '800 34px ' + F, '#334155', '#0f172a');
+        });
+        y += 20;
+      }
+    }
     if (rec.extra) { bloque('700 30px ' + F, col, rec.extra, 2, 42); y += 12; }
 
     if (imgs.length) {
@@ -293,8 +476,8 @@
       const lt = envolver(ctx, rec.title, anchoTxt, 2);
       ctx.font = '500 24px ' + F;
       const lc = rec.contexto ? envolver(ctx, rec.contexto, anchoTxt, 1) : [];
-      ctx.font = '400 28px ' + F;
-      const ld = rec.desc ? envolver(ctx, rec.desc, anchoTxt, 3) : [];
+      const descVar = (rec.descHtml != null && rec.descHtml !== '') ? rec.descHtml : rec.desc;
+      const ld = descVar ? envolverRico(ctx, descVar, anchoTxt, 3, '400 28px ' + F, '800 28px ' + F) : [];
 
       const hTxt = 30 + lt.length * 42 + lc.length * 32 + ld.length * 38;
       const alto = Math.max(hTxt, img ? th : 0) + 56;
@@ -308,8 +491,10 @@
         lt.forEach(l => { ty += 42; ctx.fillText(l, xTxt, ty); });
         ctx.font = '500 24px ' + F; ctx.fillStyle = '#64748b';
         lc.forEach(l => { ty += 32; ctx.fillText(l, xTxt, ty); });
-        ctx.font = '400 28px ' + F; ctx.fillStyle = '#334155';
-        ld.forEach(l => { ty += 38; ctx.fillText(l, xTxt, ty); });
+        ld.forEach(l => {
+          ty += 38;
+          if (l.length) dibujarLineaRica(ctx, l, xTxt, ty, '400 28px ' + F, '800 28px ' + F, '#334155', '#0f172a');
+        });
         if (img) dibujarContener(ctx, img, W - P - tw, y + 28, tw, th);
         if (i < recs.length - 1) { ctx.fillStyle = '#e2e8f0'; ctx.fillRect(P, y + alto - 1, ancho, 2); }
       }

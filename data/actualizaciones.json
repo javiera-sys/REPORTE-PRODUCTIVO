@@ -1,6 +1,23 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxtksu1pa09i",
+      "tipo": "actualizacion",
+      "version": "2026.12.18-03",
+      "fecha": "2026-12-18T22:44:43.933Z",
+      "usuario": "javier.c",
+      "descripcion": "Conserva las negritas seleccionadas manualmente al generar o compartir imágenes de cambios y elimina por completo la función de mejora de redacción.",
+      "archivos": [
+        "js/compartir.js",
+        "js/app.js",
+        "js/redaccion.js",
+        "css/styles.css"
+      ],
+      "creados": [],
+      "operaciones": 13,
+      "commitPadre": "f1cdab38766871138ee45a50df4c5a864617cbc0"
+    },
+    {
       "id": "act_mxtdyohsl567",
       "tipo": "actualizacion",
       "version": "2026.12.18-02",

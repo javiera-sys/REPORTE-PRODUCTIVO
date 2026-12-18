@@ -2720,6 +2720,9 @@ body.is-locked .pg-subitem-check {
   overflow-wrap: anywhere;
   margin-bottom: 8px;
 }
+.ruta-desc strong, .ruta-desc b { font-weight: 800; color: var(--color-text-primary); }
+.ruta-desc em, .ruta-desc i { font-style: italic; }
+.ruta-desc u { text-decoration: underline; }
 
 .ruta-imagenes {
   display: flex;

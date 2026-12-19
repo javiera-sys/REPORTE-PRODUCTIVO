@@ -1,23 +1,29 @@
 {
-  "name": "Errores y Mejoras de Producción",
-  "short_name": "Reporte Producción",
+  "name": "REPORTE PRODUCTIVO",
+  "short_name": "REPORTE PRODUCTIVO",
   "description": "Reporte de errores, ajustes y mejoras de producción, con soporte offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#eaf1f2",
-  "theme_color": "#0f6e8c",
+  "theme_color": "#297a5f",
   "icons": [
     {
-      "src": "icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "icons/app-icon-192.png?v=mxtsgs6t",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "icons/app-icon-512.png?v=mxtsgs6t",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/app-icon-maskable.png?v=mxtsgs6t",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ]

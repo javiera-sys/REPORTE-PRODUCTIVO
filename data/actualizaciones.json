@@ -1,6 +1,21 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxtq3n9acyee",
+      "tipo": "actualizacion",
+      "version": "2026.12.18-04",
+      "fecha": "2026-12-19T01:13:06.430Z",
+      "usuario": "javier.c",
+      "descripcion": "Agrega el apartado Logo de la aplicación para modificar, previsualizar y guardar el logo e ícono de la app en navegador, accesos directos e instalación PWA.",
+      "archivos": [
+        "index.html",
+        "js/personalizacion.js"
+      ],
+      "creados": [],
+      "operaciones": 13,
+      "commitPadre": "aabf052ca916f3e6641b2834e7c27d48652ffb6b"
+    },
+    {
       "id": "act_mxtksu1pa09i",
       "tipo": "actualizacion",
       "version": "2026.12.18-03",

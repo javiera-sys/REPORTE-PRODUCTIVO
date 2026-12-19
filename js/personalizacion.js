@@ -67,7 +67,7 @@
   var panelAbierto = false;
 
   function vacia() {
-    return { formato: FORMATO, colores: {}, logos: { claro: null, oscuro: null }, altoLogo: ALTO_LOGO_DEF, textos: {} };
+    return { formato: FORMATO, colores: {}, logos: { claro: null, oscuro: null }, iconoApp: null, altoLogo: ALTO_LOGO_DEF, textos: {} };
   }
   function clonar(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -95,6 +95,20 @@
         var vv = raw.textos.version.trim().slice(0, 20);
         if (vv !== VERSION_DEF) c.textos.version = vv;
       }
+    }
+    if (raw.iconoApp && typeof raw.iconoApp === 'object' && typeof raw.iconoApp.data === 'string' &&
+        /^data:image\/(png|jpeg|svg\+xml|webp);base64,/.test(raw.iconoApp.data)) {
+      var bgApp = hexValido(raw.iconoApp.fondo) || '#ffffff';
+      var mgApp = parseInt(raw.iconoApp.margen, 10);
+      var rdApp = parseInt(raw.iconoApp.radio, 10);
+      c.iconoApp = {
+        data: raw.iconoApp.data,
+        nombre: String(raw.iconoApp.nombre || '').slice(0, 80),
+        fondo: bgApp,
+        transparente: !!raw.iconoApp.transparente,
+        margen: (!isNaN(mgApp) && mgApp >= 0 && mgApp <= 35) ? mgApp : 10,
+        radio: (!isNaN(rdApp) && rdApp >= 0 && rdApp <= 50) ? rdApp : 22
+      };
     }
     var alto = parseInt(raw.altoLogo, 10);
     if (alto >= 16 && alto <= 120) c.altoLogo = alto;
@@ -278,11 +292,104 @@
     }
   }
 
+  var claveIconoActual = '';
+  var tituloDocOrig = null;
+
+  function trazarCajaIcono(ctx, x, y, w, h, rad) {
+    var r = Math.max(0, Math.min(rad, Math.min(w, h) / 2));
+    ctx.beginPath();
+    if (r <= 0) { ctx.rect(x, y, w, h); ctx.closePath(); return; }
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function dibujarIconoCanvas(ic, lado, usarRadio, margenForzado) {
+    return new Promise(function (resolve, reject) {
+      if (!ic || !ic.data) { reject(new Error('Sin imagen')); return; }
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var cv = document.createElement('canvas');
+          cv.width = lado; cv.height = lado;
+          var ctx = cv.getContext('2d');
+          var radPct = usarRadio ? (ic.radio != null ? ic.radio : 22) : 0;
+          var radPx = Math.round(lado * (radPct / 100));
+          ctx.save();
+          if (radPx > 0) { trazarCajaIcono(ctx, 0, 0, lado, lado, radPx); ctx.clip(); }
+          if (!ic.transparente) {
+            ctx.fillStyle = hexValido(ic.fondo) || '#ffffff';
+            ctx.fillRect(0, 0, lado, lado);
+          }
+          var mg = (margenForzado != null) ? margenForzado : (ic.margen != null ? ic.margen : 10);
+          var pad = Math.round(lado * (mg / 100));
+          var disp = Math.max(1, lado - pad * 2);
+          var iw = im.naturalWidth || im.width || lado;
+          var ih = im.naturalHeight || im.height || lado;
+          var esc = Math.min(disp / iw, disp / ih);
+          var dw = iw * esc, dh = ih * esc;
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(im, (lado - dw) / 2, (lado - dh) / 2, dw, dh);
+          ctx.restore();
+          resolve(cv.toDataURL('image/png'));
+        } catch (err) { reject(err); }
+      };
+      im.onerror = function () { reject(new Error('No se pudo cargar el logo de la aplicación.')); };
+      im.src = ic.data;
+    });
+  }
+
+  function asegurarLinkHead(rel) {
+    if (!document.head) return null;
+    var el = document.head.querySelector('link[rel="' + rel + '"]');
+    if (!el) {
+      el = document.createElement('link');
+      el.setAttribute('rel', rel);
+      document.head.appendChild(el);
+    }
+    return el;
+  }
+
+  function aplicarIconoApp(cfg) {
+    if (!document.head) return;
+    if (tituloDocOrig === null && document.title) tituloDocOrig = document.title;
+    if (tituloDocOrig !== null) {
+      document.title = (cfg.textos && cfg.textos.titulo) ? cfg.textos.titulo : tituloDocOrig;
+    }
+    var ic = cfg && cfg.iconoApp ? cfg.iconoApp : null;
+    var lIcon = asegurarLinkHead('icon');
+    var lApple = asegurarLinkHead('apple-touch-icon');
+    if (!ic) {
+      if (claveIconoActual !== 'default') {
+        claveIconoActual = 'default';
+        if (lIcon) { lIcon.setAttribute('type', 'image/svg+xml'); lIcon.setAttribute('href', 'icons/icon.svg'); }
+        if (lApple) { lApple.setAttribute('href', 'icons/icon.svg'); }
+      }
+      return;
+    }
+    var clave = [ic.data.length, ic.data.slice(-32), ic.fondo, ic.transparente ? 1 : 0, ic.margen, ic.radio].join('|');
+    if (clave === claveIconoActual) return;
+    claveIconoActual = clave;
+    dibujarIconoCanvas(ic, 64, true).then(function (png64) {
+      if (claveIconoActual !== clave) return;
+      if (lIcon) { lIcon.setAttribute('type', 'image/png'); lIcon.setAttribute('href', png64); }
+    }).catch(function () {});
+    dibujarIconoCanvas(ic, 180, !!ic.transparente).then(function (png180) {
+      if (claveIconoActual !== clave) return;
+      if (lApple) { lApple.setAttribute('href', png180); }
+    }).catch(function () {});
+  }
+
   function aplicarTema(cfg) {
     try {
       elEstilo().textContent = generarCss(cfg);
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', cfg.colores.principal || '#0f6e8c');
+      aplicarIconoApp(cfg);
       if (document.body) { actualizarLogos(cfg); aplicarTextos(cfg); }
     } catch (e) { console.warn('[Personalización] No se pudo aplicar el tema:', e); }
   }
@@ -383,6 +490,18 @@
       '.rpi-logo-caja.rpi-claro{background:#ffffff}',
       '.rpi-logo-caja.rpi-oscuro{background:#1f2a2e;color:#94a3b8}',
       '.rpi-logo-caja img{object-fit:contain;max-width:100%}',
+      '.rpi-app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}',
+      '.rpi-app-mock{border:1px solid var(--color-border-secondary);border-radius:14px;padding:14px 12px;background:var(--color-background-secondary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:132px;text-align:center}',
+      '.rpi-app-mock small{font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.03em}',
+      '.rpi-app-ico{width:72px;height:72px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 6px 12px rgba(15,23,42,.16))}',
+      '.rpi-app-ico img{width:72px;height:72px;object-fit:contain;display:block}',
+      '.rpi-app-lbl{font-size:12px;font-weight:700;color:var(--color-text-primary);max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.rpi-app-tab{display:inline-flex;align-items:center;gap:8px;background:var(--color-background-primary);border:1px solid var(--color-border-secondary);border-radius:10px 10px 0 0;padding:8px 12px;max-width:220px;box-shadow:0 2px 6px rgba(0,0,0,.05)}',
+      '.rpi-app-tab img{width:18px;height:18px;object-fit:contain;flex-shrink:0}',
+      '.rpi-app-tab span{font-size:12px;font-weight:600;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.rpi-app-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}',
+      '.rpi-chip-opt{padding:6px 12px;border-radius:99px;border:1px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}',
+      '.rpi-chip-opt.active{background:var(--navy);border-color:var(--navy);color:#fff}',
       '.rpi-pers-foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:16px;padding-top:12px;border-top:1px solid var(--color-border-tertiary)}',
       '.rpi-pers-foot .rpi-der{display:flex;gap:8px;flex-wrap:wrap}',
       '.rpi-nota{font-size:12px;color:var(--color-text-secondary);margin:6px 0}'
@@ -416,7 +535,7 @@
       '<div class="modal rpi-pers-box" onclick="event.stopPropagation()">' +
         '<div class="modal-header"><h2><i class="ti ti-palette"></i> PERSONALIZACIÓN</h2>' +
         '<button type="button" class="btn-ghost btn" id="rpi-pers-x" title="Cerrar sin guardar"><i class="ti ti-x"></i></button></div>' +
-        '<div class="rpi-pers-tabs"><button type="button" id="rpi-tab-colores" class="active">Colores</button><button type="button" id="rpi-tab-logos">Logotipo y nombre</button></div>' +
+        '<div class="rpi-pers-tabs"><button type="button" id="rpi-tab-colores" class="active">Colores</button><button type="button" id="rpi-tab-logos">Logotipo y nombre</button><button type="button" id="rpi-tab-app">Logo de la aplicación</button></div>' +
         '<div class="rpi-nota">Los cambios se ven al instante en esta pantalla. Solo se guardan para todos al pulsar APLICAR CAMBIOS.</div>' +
         '<div id="rpi-pers-colores">' +
           '<div class="rpi-prev"><div class="rpi-prev-top"><span class="rpi-prev-logo"></span><span class="rpi-prev-titulo">Vista previa · Encabezado</span> <span class="version-badge rpi-prev-ver">ISO</span></div>' +
@@ -445,6 +564,40 @@
             '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><input type="range" id="rpi-alto" min="16" max="120" step="2" style="flex:1;min-width:160px"><b id="rpi-alto-val"></b></div>' +
             '<div class="rpi-nota">Altura en el encabezado (el ancho se ajusta solo). En el menú lateral y en el inicio de sesión se escala en proporción.</div></div>' +
         '</div>' +
+        '<div id="rpi-pers-app" style="display:none">' +
+          '<div class="rpi-app-grid">' +
+            '<div class="rpi-app-mock"><small>App instalada (Celular / PC)</small><div class="rpi-app-ico"><img id="rpi-app-prev-ico" src="icons/icon.svg" alt="Ícono de la aplicación"></div><div class="rpi-app-lbl" id="rpi-app-prev-lbl"></div></div>' +
+            '<div class="rpi-app-mock"><small>Pestaña del navegador</small><div class="rpi-app-tab"><img id="rpi-app-prev-fav" src="icons/icon.svg" alt="Favicon"><span id="rpi-app-prev-tab"></span></div><div class="rpi-nota" style="margin:0">Favicon y acceso directo</div></div>' +
+          '</div>' +
+          '<div class="rpi-logo-slot"><h4>Imagen del logo de la aplicación</h4>' +
+            '<div class="rpi-nota">Este logo identifica a la aplicación en la pestaña del navegador, en accesos directos de iPhone/Android y al instalar la aplicación (PWA) en celular o computadora. Formatos: PNG, JPG, SVG o WEBP.</div>' +
+            '<input type="file" id="rpi-file-app" accept="image/png,image/jpeg,image/svg+xml,image/webp" style="display:none">' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
+              '<button type="button" class="btn btn-navy btn-sm" id="rpi-subir-app"><i class="ti ti-upload"></i> Subir logo</button>' +
+              '<button type="button" class="btn btn-sm" id="rpi-copiar-enc-app"><i class="ti ti-copy"></i> Usar logotipo del encabezado</button>' +
+              '<button type="button" class="btn btn-sm" id="rpi-aplicar-a-enc"><i class="ti ti-replace"></i> Usar también en encabezado y login</button>' +
+              '<button type="button" class="btn btn-sm" id="rpi-quitar-app"><i class="ti ti-trash"></i> Quitar</button>' +
+            '</div>' +
+            '<div class="rpi-nota" id="rpi-app-nombre" style="margin-top:8px"></div>' +
+          '</div>' +
+          '<div class="rpi-logo-slot" id="rpi-app-ajustes"><h4>Presentación del ícono</h4>' +
+            '<label class="rpi-nota" style="display:block;margin-top:0">Fondo del ícono</label>' +
+            '<div class="rpi-app-chips" style="margin-bottom:10px">' +
+              '<button type="button" class="rpi-chip-opt" data-app-bg="blanco">Blanco</button>' +
+              '<button type="button" class="rpi-chip-opt" data-app-bg="marca">Color principal</button>' +
+              '<button type="button" class="rpi-chip-opt" data-app-bg="transparente">Transparente</button>' +
+              '<input type="color" id="rpi-app-color" value="#ffffff" title="Color personalizado de fondo" aria-label="Color personalizado de fondo" style="width:38px;height:30px;padding:0;border:1px solid var(--color-border-secondary);border-radius:6px;background:none;cursor:pointer">' +
+            '</div>' +
+            '<label class="rpi-nota" style="display:block">Forma del ícono</label>' +
+            '<div class="rpi-app-chips" style="margin-bottom:10px">' +
+              '<button type="button" class="rpi-chip-opt" data-app-rad="22">Cuadrado redondeado</button>' +
+              '<button type="button" class="rpi-chip-opt" data-app-rad="50">Circular</button>' +
+              '<button type="button" class="rpi-chip-opt" data-app-rad="0">Cuadrado</button>' +
+            '</div>' +
+            '<label class="rpi-nota" for="rpi-app-margen" style="display:block">Margen interno del logo</label>' +
+            '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><input type="range" id="rpi-app-margen" min="0" max="30" step="2" style="flex:1;min-width:160px"><b id="rpi-app-margen-val">10%</b></div>' +
+          '</div>' +
+        '</div>' +
         '<div class="rpi-pers-foot">' +
           '<button type="button" class="btn btn-sm" id="rpi-btn-restablecer"><i class="ti ti-rotate"></i> RESTABLECER CONFIGURACIÓN ORIGINAL</button>' +
           '<div class="rpi-der"><button type="button" class="btn btn-sm" id="rpi-btn-cancelar">CANCELAR</button>' +
@@ -460,6 +613,92 @@
     document.getElementById('rpi-btn-restablecer').onclick = restablecerPersonalizacion;
     document.getElementById('rpi-tab-colores').onclick = function () { cambiarPestana('colores'); };
     document.getElementById('rpi-tab-logos').onclick = function () { cambiarPestana('logos'); };
+    document.getElementById('rpi-tab-app').onclick = function () { cambiarPestana('app'); };
+
+    var fileApp = document.getElementById('rpi-file-app');
+    document.getElementById('rpi-subir-app').onclick = function () { fileApp.click(); };
+    fileApp.onchange = function () {
+      var f = fileApp.files && fileApp.files[0];
+      fileApp.value = '';
+      if (!f) return;
+      procesarImagen(f, 512, 512).then(function (imgObj) {
+        var prev = borrador.iconoApp || {};
+        borrador.iconoApp = {
+          data: imgObj.data,
+          nombre: imgObj.nombre,
+          fondo: hexValido(prev.fondo) || '#ffffff',
+          transparente: !!prev.transparente,
+          margen: prev.margen != null ? prev.margen : 10,
+          radio: prev.radio != null ? prev.radio : 22
+        };
+        refrescarIconoAppUI();
+        vistaPrevia();
+      }).catch(function (err) { toast(err && err.message ? err.message : 'No se pudo cargar la imagen.', 'warning'); });
+    };
+    document.getElementById('rpi-copiar-enc-app').onclick = function () {
+      var base = (borrador.logos && (borrador.logos.claro || borrador.logos.oscuro)) || null;
+      if (!base) { toast('Primero sube un logotipo en la pestaña «Logotipo y nombre» o usa «Subir logo».', 'warning'); return; }
+      var prev = borrador.iconoApp || {};
+      borrador.iconoApp = {
+        data: base.data,
+        nombre: base.nombre || 'logotipo-encabezado',
+        fondo: hexValido(prev.fondo) || '#ffffff',
+        transparente: !!prev.transparente,
+        margen: prev.margen != null ? prev.margen : 10,
+        radio: prev.radio != null ? prev.radio : 22
+      };
+      refrescarIconoAppUI();
+      vistaPrevia();
+      toast('Logotipo del encabezado aplicado al ícono de la aplicación.', 'info');
+    };
+    document.getElementById('rpi-aplicar-a-enc').onclick = function () {
+      if (!borrador.iconoApp) return;
+      borrador.logos.claro = { data: borrador.iconoApp.data, nombre: borrador.iconoApp.nombre || 'logo-app' };
+      refrescarLogos();
+      vistaPrevia();
+      toast('Logo aplicado también al encabezado, menú lateral e inicio de sesión.', 'info');
+    };
+    document.getElementById('rpi-quitar-app').onclick = function () {
+      borrador.iconoApp = null;
+      refrescarIconoAppUI();
+      vistaPrevia();
+    };
+    modal.querySelectorAll('[data-app-bg]').forEach(function (b) {
+      b.onclick = function () {
+        if (!borrador.iconoApp) return;
+        var modo = b.getAttribute('data-app-bg');
+        if (modo === 'transparente') { borrador.iconoApp.transparente = true; }
+        else if (modo === 'blanco') { borrador.iconoApp.transparente = false; borrador.iconoApp.fondo = '#ffffff'; }
+        else if (modo === 'marca') { borrador.iconoApp.transparente = false; borrador.iconoApp.fondo = efectivo(borrador, 'principal'); }
+        refrescarIconoAppUI();
+        vistaPrevia();
+      };
+    });
+    var colApp = document.getElementById('rpi-app-color');
+    colApp.oninput = function () {
+      if (!borrador.iconoApp) return;
+      var hx = hexValido(colApp.value);
+      if (!hx) return;
+      borrador.iconoApp.transparente = false;
+      borrador.iconoApp.fondo = hx;
+      refrescarIconoAppUI();
+      vistaPrevia();
+    };
+    modal.querySelectorAll('[data-app-rad]').forEach(function (b) {
+      b.onclick = function () {
+        if (!borrador.iconoApp) return;
+        borrador.iconoApp.radio = parseInt(b.getAttribute('data-app-rad'), 10);
+        refrescarIconoAppUI();
+        vistaPrevia();
+      };
+    });
+    var rngApp = document.getElementById('rpi-app-margen');
+    rngApp.oninput = function () {
+      if (!borrador.iconoApp) return;
+      borrador.iconoApp.margen = parseInt(rngApp.value, 10);
+      document.getElementById('rpi-app-margen-val').textContent = rngApp.value + '%';
+      vistaPrevia();
+    };
 
     TOKENS.forEach(function (t) {
       var sel = document.getElementById('rpi-col-' + t.id);
@@ -507,8 +746,10 @@
   function cambiarPestana(cual) {
     document.getElementById('rpi-pers-colores').style.display = cual === 'colores' ? '' : 'none';
     document.getElementById('rpi-pers-logos').style.display = cual === 'logos' ? '' : 'none';
+    document.getElementById('rpi-pers-app').style.display = cual === 'app' ? '' : 'none';
     document.getElementById('rpi-tab-colores').classList.toggle('active', cual === 'colores');
     document.getElementById('rpi-tab-logos').classList.toggle('active', cual === 'logos');
+    document.getElementById('rpi-tab-app').classList.toggle('active', cual === 'app');
   }
 
   function sincronizarFila(id) {
@@ -540,6 +781,65 @@
     document.getElementById('rpi-titulo').value = tx.titulo || '';
     document.getElementById('rpi-version').value = (tx.version === undefined) ? VERSION_DEF : tx.version;
     document.getElementById('rpi-alto-val').textContent = alto.value + ' px';
+    refrescarIconoAppUI();
+  }
+
+  function refrescarIconoAppPreview() {
+    var modal = document.getElementById('rpi-pers-modal');
+    if (!modal) return;
+    var nombreApp = (borrador.textos && borrador.textos.titulo) || TITULO_DEF;
+    var lbl = document.getElementById('rpi-app-prev-lbl');
+    var tab = document.getElementById('rpi-app-prev-tab');
+    if (lbl) lbl.textContent = nombreApp;
+    if (tab) tab.textContent = nombreApp;
+    var imIco = document.getElementById('rpi-app-prev-ico');
+    var imFav = document.getElementById('rpi-app-prev-fav');
+    var ic = borrador.iconoApp;
+    if (!ic) {
+      if (imIco) imIco.src = 'icons/icon.svg';
+      if (imFav) imFav.src = 'icons/icon.svg';
+      return;
+    }
+    dibujarIconoCanvas(ic, 144, true).then(function (url) { if (imIco && borrador.iconoApp === ic) imIco.src = url; }).catch(function () {});
+    dibujarIconoCanvas(ic, 64, true).then(function (url) { if (imFav && borrador.iconoApp === ic) imFav.src = url; }).catch(function () {});
+  }
+
+  function refrescarIconoAppUI() {
+    var modal = document.getElementById('rpi-pers-modal');
+    if (!modal) return;
+    var ic = borrador.iconoApp;
+    var nom = document.getElementById('rpi-app-nombre');
+    if (nom) nom.textContent = ic ? ('Logo activo: ' + (ic.nombre || 'imagen personalizada')) : 'Actualmente se usa el ícono original del sistema (icons/icon.svg).';
+    var bQuitar = document.getElementById('rpi-quitar-app');
+    var bAplEnc = document.getElementById('rpi-aplicar-a-enc');
+    if (bQuitar) bQuitar.disabled = !ic;
+    if (bAplEnc) bAplEnc.disabled = !ic;
+    var aj = document.getElementById('rpi-app-ajustes');
+    if (aj) { aj.style.opacity = ic ? '1' : '.55'; aj.style.pointerEvents = ic ? '' : 'none'; }
+    var col = document.getElementById('rpi-app-color');
+    if (col) col.value = (ic && hexValido(ic.fondo)) || '#ffffff';
+    var mg = ic && ic.margen != null ? ic.margen : 10;
+    var rng = document.getElementById('rpi-app-margen');
+    var rngVal = document.getElementById('rpi-app-margen-val');
+    if (rng) rng.value = mg;
+    if (rngVal) rngVal.textContent = mg + '%';
+    var marcaHex = efectivo(borrador, 'principal');
+    var bgActual = (ic && hexValido(ic.fondo)) || '#ffffff';
+    modal.querySelectorAll('[data-app-bg]').forEach(function (b) {
+      var k = b.getAttribute('data-app-bg');
+      var on = false;
+      if (ic) {
+        if (k === 'transparente') on = !!ic.transparente;
+        else if (k === 'blanco') on = !ic.transparente && bgActual === '#ffffff';
+        else if (k === 'marca') on = !ic.transparente && bgActual === marcaHex;
+      }
+      b.classList.toggle('active', on);
+    });
+    var rad = String(ic && ic.radio != null ? ic.radio : 22);
+    modal.querySelectorAll('[data-app-rad]').forEach(function (b) {
+      b.classList.toggle('active', !!ic && b.getAttribute('data-app-rad') === rad);
+    });
+    refrescarIconoAppPreview();
   }
 
   function refrescarLogos() {
@@ -559,6 +859,7 @@
   // Vista previa en tiempo real (solo en este navegador hasta APLICAR)
   function vistaPrevia() {
     aplicarTema(borrador);
+    refrescarIconoAppPreview();
     var pt = document.querySelector('.rpi-prev-titulo');
     if (pt) pt.textContent = (borrador.textos && borrador.textos.titulo) || 'Vista previa · Encabezado';
     var pv = document.querySelector('.rpi-prev-ver');
@@ -580,7 +881,7 @@
     }
   }
 
-  function abrirPersonalizacion() {
+  function abrirPersonalizacion(pestanaInicial) {
     if (!esAdminPrincipal()) {
       toast('🔒 Solo el administrador principal puede personalizar la apariencia.', 'warning');
       return;
@@ -589,7 +890,7 @@
     borrador = clonar(guardado);
     panelAbierto = true;
     refrescarControles();
-    cambiarPestana('colores');
+    cambiarPestana(pestanaInicial === 'app' || pestanaInicial === 'logos' ? pestanaInicial : 'colores');
     vistaPrevia();
     document.getElementById('rpi-pers-modal').classList.add('open');
   }
@@ -612,7 +913,7 @@
     return btoa(bin);
   }
 
-  function procesarImagen(file) {
+  function procesarImagen(file, maxW, maxH) {
     return new Promise(function (resolve, reject) {
       var nombre = file.name || 'logotipo';
       var ext = (nombre.split('.').pop() || '').toLowerCase();
@@ -636,7 +937,7 @@
       lector.onload = function () {
         var img = new Image();
         img.onload = function () {
-          var escala = Math.min(1, 1200 / img.width, 400 / img.height), intento = 0, salida = null;
+          var escala = Math.min(1, (maxW || 1200) / img.width, (maxH || 400) / img.height), intento = 0, salida = null;
           while (intento < 5) {
             var w = Math.max(1, Math.round(img.width * escala)), h = Math.max(1, Math.round(img.height * escala));
             var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
@@ -657,6 +958,50 @@
   }
 
   /* ---------- Guardado permanente (GitHub) ---------- */
+  function armarArchivosPwa(payload, baseDir) {
+    var nombreApp = (payload.textos && payload.textos.titulo) || TITULO_DEF;
+    var cortoApp = (payload.textos && payload.textos.titulo) ? payload.textos.titulo.slice(0, 24) : 'Reporte Producción';
+    var bgGen = (payload.colores && payload.colores.fondoGeneral) || '#eaf1f2';
+    var thCol = (payload.colores && payload.colores.principal) || '#0f6e8c';
+    var baseManifest = {
+      name: nombreApp,
+      short_name: cortoApp,
+      description: 'Reporte de errores, ajustes y mejoras de producción, con soporte offline.',
+      start_url: './index.html',
+      scope: './',
+      display: 'standalone',
+      background_color: bgGen,
+      theme_color: thCol,
+      icons: [
+        { src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+        { src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' }
+      ]
+    };
+    if (!payload.iconoApp) {
+      return Promise.resolve([{ path: baseDir + 'manifest.json', b64: utf8aBase64(JSON.stringify(baseManifest, null, 2)) }]);
+    }
+    var ic = payload.iconoApp;
+    var mgMask = Math.max(12, ic.margen != null ? ic.margen : 10);
+    return Promise.all([
+      dibujarIconoCanvas(ic, 192, true),
+      dibujarIconoCanvas(ic, 512, true),
+      dibujarIconoCanvas(ic, 512, false, mgMask)
+    ]).then(function (pngs) {
+      var bust = '?v=' + Date.now().toString(36);
+      baseManifest.icons = [
+        { src: 'icons/app-icon-192.png' + bust, sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: 'icons/app-icon-512.png' + bust, sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: 'icons/app-icon-maskable.png' + bust, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+      ];
+      return [
+        { path: baseDir + 'icons/app-icon-192.png', b64: pngs[0].split(',')[1] },
+        { path: baseDir + 'icons/app-icon-512.png', b64: pngs[1].split(',')[1] },
+        { path: baseDir + 'icons/app-icon-maskable.png', b64: pngs[2].split(',')[1] },
+        { path: baseDir + 'manifest.json', b64: utf8aBase64(JSON.stringify(baseManifest, null, 2)) }
+      ];
+    });
+  }
+
   function guardarEnGithub(cfg) {
     if (!esAdminPrincipal()) return Promise.reject(new Error('Solo el administrador principal puede guardar la personalización.'));
     var gh = (typeof loadGithubConfig === 'function') ? loadGithubConfig() : null;
@@ -677,8 +1022,33 @@
     var texto = JSON.stringify(payload, null, 2);
     var headers = { 'Authorization': 'Bearer ' + String(gh.token).replace(/\s+/g, ''), 'Accept': 'application/vnd.github+json' };
     var mensaje = 'Personalización visual' + (usuario ? ' [' + usuario + ']' : '');
-    return putFileToGithub(repo, baseDir + ARCHIVO, branch, headers, utf8aBase64(texto), mensaje, undefined)
-      .then(function () { return payload; });
+
+    var tocaManifest = JSON.stringify(guardado.iconoApp || null) !== JSON.stringify(payload.iconoApp || null) ||
+      ((guardado.textos && guardado.textos.titulo) || '') !== ((payload.textos && payload.textos.titulo) || '') ||
+      ((guardado.colores && guardado.colores.principal) || '') !== ((payload.colores && payload.colores.principal) || '');
+
+    if (!tocaManifest) {
+      return putFileToGithub(repo, baseDir + ARCHIVO, branch, headers, utf8aBase64(texto), mensaje, undefined)
+        .then(function () { return payload; });
+    }
+
+    return armarArchivosPwa(payload, baseDir).then(function (extras) {
+      var todos = [{ path: baseDir + ARCHIVO, b64: utf8aBase64(texto) }].concat(extras);
+      if (typeof createBlob === 'function' && typeof commitGroupedPush === 'function') {
+        return Promise.all(todos.map(function (f) {
+          return createBlob(repo, f.b64, headers).then(function (sha) {
+            return { path: f.path, mode: '100644', type: 'blob', sha: sha };
+          });
+        })).then(function (entries) {
+          return commitGroupedPush(repo, branch, headers, entries, mensaje);
+        }).then(function () { return payload; });
+      }
+      var cadena = Promise.resolve();
+      todos.forEach(function (f) {
+        cadena = cadena.then(function () { return putFileToGithub(repo, f.path, branch, headers, f.b64, mensaje, undefined); });
+      });
+      return cadena.then(function () { return payload; });
+    });
   }
 
   function aplicarCambiosPersonalizacion() {
@@ -717,6 +1087,7 @@
 
   // Disponibles para el botón del menú lateral y para pruebas
   window.openPersonalizacion = abrirPersonalizacion;
+  window.openLogoAplicacion = function () { abrirPersonalizacion('app'); };
   window.rpiNombreApp = function () { return (guardado.textos && guardado.textos.titulo) || TITULO_DEF; };
   window.rpiVersionApp = function (prefijo, sufijo) {
     var v = (guardado.textos && guardado.textos.version !== undefined) ? guardado.textos.version : VERSION_DEF;

@@ -2517,30 +2517,59 @@ function removeImg(naveId, imgIdx){
 
 document.addEventListener('paste', function(e) {
   if (!isEditableMode) return;
+  const cd = e.clipboardData || (e.originalEvent && e.originalEvent.clipboardData);
+  if (!cd) return;
+
+  const archivos = [];
+  if (cd.items && cd.items.length) {
+    for (let i = 0; i < cd.items.length; i++) {
+      if (cd.items[i].type && cd.items[i].type.indexOf('image') !== -1) {
+        const f = cd.items[i].getAsFile();
+        if (f) archivos.push(f);
+      }
+    }
+  }
+  if (!archivos.length && cd.files && cd.files.length) {
+    for (let i = 0; i < cd.files.length; i++) {
+      if (cd.files[i].type && cd.files[i].type.indexOf('image') !== -1) {
+        archivos.push(cd.files[i]);
+      }
+    }
+  }
+  if (!archivos.length) return;
+
+  if (currentAdjuntoTarget && currentAdjuntoTarget.naveId && currentAdjuntoTarget.itemId) {
+    const nave = data.naves.find(x => x.id === currentAdjuntoTarget.naveId);
+    const item = nave && nave.items.find(i => i.id === currentAdjuntoTarget.itemId);
+    if (item && document.getElementById('ic-' + item.id)) {
+      e.preventDefault();
+      if (normalizarAdjuntosItem(item).length >= MAX_ADJUNTOS_ITEM) {
+        avisoLimiteAdjuntos();
+        return;
+      }
+      agregarArchivosAdjuntoItem(nave.id, item.id, archivos);
+      return;
+    }
+    currentAdjuntoTarget = null;
+  }
+
   let targetId = currentImgNaveId;
   if (!targetId && data.naves.length === 1) targetId = data.naves[0].id;
   if (!targetId) return;
 
-  const items = (e.clipboardData || e.originalEvent.clipboardData).items;
-  for (let i = 0; i < items.length; i++) {
-    if (items[i].type.indexOf('image') !== -1) {
-      e.preventDefault();
-      const blob = items[i].getAsFile();
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        const n = data.naves.find(x => x.id === targetId);
-        if (n && n.images.length < 10) {
-          const compressed = await compressImageDataUrl(ev.target.result);
-          n.images.push(compressed);
-          render();
-        } else if (n && n.images.length >= 10) {
-           alert("Límite de 10 imágenes alcanzado para este mueble.");
-        }
-      };
-      reader.readAsDataURL(blob);
-      break;
+  e.preventDefault();
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const n = data.naves.find(x => x.id === targetId);
+    if (n && n.images.length < 10) {
+      const compressed = await compressImageDataUrl(ev.target.result);
+      n.images.push(compressed);
+      render();
+    } else if (n && n.images.length >= 10) {
+      alert("Límite de 10 imágenes alcanzado para este mueble.");
     }
-  }
+  };
+  reader.readAsDataURL(archivos[0]);
 });
 
 function toggleExcelMenu(event){

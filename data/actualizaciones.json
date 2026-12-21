@@ -1,6 +1,20 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxxk89wpglob",
+      "tipo": "actualizacion",
+      "version": "2026.12.21-02",
+      "fecha": "2026-12-21T17:39:49.417Z",
+      "usuario": "javier.c",
+      "descripcion": "Pegado directo de una o varias imágenes con Ctrl+V en el registro activo (hasta 10 imágenes) conservando el pegado en la galería del mueble.",
+      "archivos": [
+        "js/app.js"
+      ],
+      "creados": [],
+      "operaciones": 1,
+      "commitPadre": "045fce3d0b946eff22b16773e7c9b3da0b12cecc"
+    },
+    {
       "id": "act_mxxk82r5l2su",
       "tipo": "actualizacion",
       "version": "2026.12.21-01",

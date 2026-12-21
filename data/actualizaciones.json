@@ -1,6 +1,20 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxxk8h73emi5",
+      "tipo": "actualizacion",
+      "version": "2026.12.21-03",
+      "fecha": "2026-12-21T17:39:58.863Z",
+      "usuario": "javier.c",
+      "descripcion": "Estilos para el recuadro único de imágenes (.espacio-imagen-add), contador N/10 (.adjunto-contador), estado lleno (.espacio-imagen-lleno) y ocultación en PDF.",
+      "archivos": [
+        "css/styles.css"
+      ],
+      "creados": [],
+      "operaciones": 1,
+      "commitPadre": "305687a1e6cc76b94183af25eaae27a038aefc5d"
+    },
+    {
       "id": "act_mxxk89wpglob",
       "tipo": "actualizacion",
       "version": "2026.12.21-02",

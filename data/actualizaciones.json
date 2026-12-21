@@ -1,6 +1,20 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxxk82r5l2su",
+      "tipo": "actualizacion",
+      "version": "2026.12.21-01",
+      "fecha": "2026-12-21T17:39:40.145Z",
+      "usuario": "javier.c",
+      "descripcion": "Un solo recuadro de imágenes por registro con contador N/10, selección múltiple de hasta 10 imágenes, bloqueo al límite y copia de hasta 10 fotos.",
+      "archivos": [
+        "js/app.js"
+      ],
+      "creados": [],
+      "operaciones": 6,
+      "commitPadre": "78498ccafd5f6fa1c0492aa15bd06fde679fe713"
+    },
+    {
       "id": "act_mxtq3n9acyee",
       "tipo": "actualizacion",
       "version": "2026.12.18-04",

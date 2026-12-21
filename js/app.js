@@ -107,7 +107,8 @@ if (buscadorInicial) {
 }
 
 // Variables Globales
-let currentNaveId=null, currentImgNaveId=null, editingItemId=null, exportType=null;
+const MAX_ADJUNTOS_ITEM = 10;
+let currentNaveId=null, currentImgNaveId=null, currentAdjuntoTarget=null, editingItemId=null, exportType=null;
 let newModels=[], newNaveSelected='', newTipo='ambos', newCat='error';
 let editNaveSelected=''; 
 let isEditableMode = false;
@@ -853,32 +854,117 @@ function _compressImageDataUrlNow(dataUrl, maxDim, quality) {
   });
 }
 
-function subirAdjunto(event, naveId, itemId, idx) {
+function normalizarAdjuntosItem(item) {
+  if (!item) return [];
+  if (!Array.isArray(item.adjuntos)) {
+    item.adjuntos = [];
+    return item.adjuntos;
+  }
+  const limpios = item.adjuntos.filter(a => typeof a === 'string' && a.trim() !== '').slice(0, MAX_ADJUNTOS_ITEM);
+  if (limpios.length !== item.adjuntos.length || limpios.some((v, i) => v !== item.adjuntos[i])) {
+    item.adjuntos = limpios;
+  }
+  return item.adjuntos;
+}
+
+function avisoLimiteAdjuntos(msg) {
+  const texto = msg || `Límite máximo alcanzado (${MAX_ADJUNTOS_ITEM}/${MAX_ADJUNTOS_ITEM} imágenes en este registro). Elimina alguna imagen si deseas agregar otra.`;
+  if (typeof showToast === 'function') showToast(texto, 'warning');
+  else alert(texto);
+}
+
+function activarDestinoAdjunto(naveId, itemId) {
+  currentAdjuntoTarget = { naveId, itemId };
+}
+
+function leerArchivoDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = (e) => resolve(e.target.result);
+    r.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+    r.readAsDataURL(file);
+  });
+}
+
+async function agregarArchivosAdjuntoItem(naveId, itemId, filesList) {
   if (!isEditableMode) return;
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    const nave = data.naves.find(n => n.id === naveId);
-    if(nave) {
-      const item = nave.items.find(i => i.id === itemId);
-      if(item) {
-        if(!item.adjuntos) item.adjuntos = ["","","","",""];
-        item.adjuntos[idx] = await compressImageDataUrl(e.target.result);
+  const nave = data.naves.find(n => n.id === naveId);
+  const item = nave && nave.items.find(i => i.id === itemId);
+  if (!item) return;
 
-        const _user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
-        if (_user) {
-          item.modifiedBy = _user.username;
-          item.modifiedByName = _user.nombre;
-          item.modifiedAt = Date.now();
-        }
+  const lista = normalizarAdjuntosItem(item);
+  const disponibles = MAX_ADJUNTOS_ITEM - lista.length;
+  if (disponibles <= 0) {
+    avisoLimiteAdjuntos();
+    return;
+  }
 
-        render();
+  const archivos = Array.from(filesList || []).filter(f => f && (!f.type || f.type.startsWith('image/')));
+  if (!archivos.length) return;
+
+  let aProcesar = archivos;
+  let excedentes = 0;
+  if (archivos.length > disponibles) {
+    aProcesar = archivos.slice(0, disponibles);
+    excedentes = archivos.length - disponibles;
+  }
+
+  let agregadas = 0;
+  for (const file of aProcesar) {
+    try {
+      const raw = await leerArchivoDataUrl(file);
+      const comprimida = await compressImageDataUrl(raw);
+      if (item.adjuntos.length < MAX_ADJUNTOS_ITEM) {
+        item.adjuntos.push(comprimida);
+        agregadas++;
       }
+    } catch (err) {
+      console.warn('No se pudo adjuntar una imagen:', err);
     }
-  };
-  reader.readAsDataURL(file);
-  event.target.value = '';
+  }
+
+  if (agregadas > 0) {
+    const _user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+    if (_user) {
+      item.modifiedBy = _user.username;
+      item.modifiedByName = _user.nombre;
+      item.modifiedAt = Date.now();
+    }
+    render();
+  }
+
+  if (excedentes > 0) {
+    avisoLimiteAdjuntos(`Solo se agregaron ${agregadas} imagen(es). Se alcanzó el límite máximo de ${MAX_ADJUNTOS_ITEM}/${MAX_ADJUNTOS_ITEM} imágenes por registro.`);
+  } else if (item.adjuntos.length >= MAX_ADJUNTOS_ITEM && agregadas > 0) {
+    if (typeof showToast === 'function') {
+      showToast(`Límite de ${MAX_ADJUNTOS_ITEM}/${MAX_ADJUNTOS_ITEM} imágenes completado en este registro.`, 'info');
+    }
+  }
+}
+
+function abrirSelectorAdjunto(event, naveId, itemId) {
+  if (event) event.stopPropagation();
+  if (!isEditableMode) return;
+  activarDestinoAdjunto(naveId, itemId);
+  const nave = data.naves.find(n => n.id === naveId);
+  const item = nave && nave.items.find(i => i.id === itemId);
+  if (!item) return;
+  const lista = normalizarAdjuntosItem(item);
+  if (lista.length >= MAX_ADJUNTOS_ITEM) {
+    avisoLimiteAdjuntos();
+    return;
+  }
+  const inp = document.getElementById(`adj-in-${itemId}`);
+  if (inp) inp.click();
+}
+
+async function subirAdjunto(event, naveId, itemId) {
+  if (!isEditableMode) return;
+  const files = event.target && event.target.files ? Array.from(event.target.files) : [];
+  if (event.target) event.target.value = '';
+  if (!files.length) return;
+  activarDestinoAdjunto(naveId, itemId);
+  await agregarArchivosAdjuntoItem(naveId, itemId, files);
 }
 
 function eliminarAdjunto(event, naveId, itemId, idx) {
@@ -887,17 +973,18 @@ function eliminarAdjunto(event, naveId, itemId, idx) {
   const nave = data.naves.find(n => n.id === naveId);
   if(nave) {
     const item = nave.items.find(i => i.id === itemId);
-    if(item && item.adjuntos) {
-      item.adjuntos[idx] = "";
-
-      const _user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
-      if (_user) {
-        item.modifiedBy = _user.username;
-        item.modifiedByName = _user.nombre;
-        item.modifiedAt = Date.now();
+    if(item) {
+      const lista = normalizarAdjuntosItem(item);
+      if (idx >= 0 && idx < lista.length) {
+        lista.splice(idx, 1);
+        const _user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+        if (_user) {
+          item.modifiedBy = _user.username;
+          item.modifiedByName = _user.nombre;
+          item.modifiedAt = Date.now();
+        }
+        render();
       }
-
-      render();
     }
   }
 }
@@ -1728,27 +1815,31 @@ function renderItemCard(item, naveId){
   if (item.cancelado === undefined) {
     item.cancelado = false;
   }
-  if (!item.adjuntos) {
-    item.adjuntos = ["", "", "", "", ""];
-  }
+  const listaAdjuntos = normalizarAdjuntosItem(item);
+  const totalAdjuntos = listaAdjuntos.length;
+  const limiteAdjuntos = totalAdjuntos >= MAX_ADJUNTOS_ITEM;
   
   const proc = item.proceso;
 
   let adjuntosHtml = '<div class="contenedor-adjuntos">';
-  for (let i = 0; i < 5; i++) {
-    if (item.adjuntos[i]) {
-      adjuntosHtml += `
+  for (let i = 0; i < totalAdjuntos; i++) {
+    adjuntosHtml += `
       <div class="espacio-imagen">
-        <img src="${item.adjuntos[i]}" class="visible" onclick="viewImage(this.src)">
+        <img src="${listaAdjuntos[i]}" class="visible" onclick="viewImage(this.src)">
         <button class="btn-eliminar-adjunto only-editable" style="display:flex;" onclick="eliminarAdjunto(event, '${naveId}', '${item.id}', ${i})" title="Eliminar imagen"><i class="ti ti-x"></i></button>
       </div>`;
-    } else {
-      adjuntosHtml += `
-      <div class="espacio-imagen pdf-hide-empty">
-        <input type="file" accept="image/*" id="adj-${item.id}-${i}" class="input-oculto" onchange="subirAdjunto(event, '${naveId}', '${item.id}', ${i})">
-        <label for="adj-${item.id}-${i}" class="label-adjuntar"><i class="ti ti-plus"></i></label>
+  }
+  if (!limiteAdjuntos) {
+    adjuntosHtml += `
+      <div class="espacio-imagen espacio-imagen-add pdf-hide-empty only-editable" onclick="abrirSelectorAdjunto(event, '${naveId}', '${item.id}')" title="Agregar imágenes (${totalAdjuntos}/${MAX_ADJUNTOS_ITEM}) · Clic para seleccionar hasta ${MAX_ADJUNTOS_ITEM - totalAdjuntos} o Ctrl+V para pegar">
+        <input type="file" accept="image/*" multiple id="adj-in-${item.id}" class="input-oculto" onclick="event.stopPropagation()" onchange="subirAdjunto(event, '${naveId}', '${item.id}')">
+        <span class="label-adjuntar"><i class="ti ti-plus"></i><span class="adjunto-contador">${totalAdjuntos}/${MAX_ADJUNTOS_ITEM}</span></span>
       </div>`;
-    }
+  } else {
+    adjuntosHtml += `
+      <div class="espacio-imagen espacio-imagen-add espacio-imagen-lleno pdf-hide-empty only-editable" onclick="avisoLimiteAdjuntos()" title="Límite de ${MAX_ADJUNTOS_ITEM} imágenes alcanzado" aria-disabled="true">
+        <span class="label-adjuntar"><i class="ti ti-lock"></i><span class="adjunto-contador">${totalAdjuntos}/${MAX_ADJUNTOS_ITEM}</span></span>
+      </div>`;
   }
   adjuntosHtml += '</div>';
 
@@ -1813,7 +1904,7 @@ function renderItemCard(item, naveId){
     ? `<span class="cancelado-badge" title="Este cambio fue marcado como cancelado"><i class="ti ti-ban"></i> CANCELADO</span>`
     : '';
 
-  return `<div class="item-card ${proc.planoTerminado ? 'plano-done' : ''} ${item.cancelado ? 'item-cancelado' : ''}" id="ic-${item.id}">
+  return `<div class="item-card ${proc.planoTerminado ? 'plano-done' : ''} ${item.cancelado ? 'item-cancelado' : ''}" id="ic-${item.id}" onmouseenter="activarDestinoAdjunto('${naveId}','${item.id}')" ontouchstart="activarDestinoAdjunto('${naveId}','${item.id}')" onfocusin="activarDestinoAdjunto('${naveId}','${item.id}')">
     <div class="item-dot ${dotClass(item.type)}" style="margin-top:5px"></div>
     <div class="item-content">
       <div class="item-title-row">
@@ -1949,7 +2040,7 @@ function renderNave(nave, index, total){
       </div>
     </div>
     <div class="nave-body">
-      <div class="nave-left">
+      <div class="nave-left" onmouseenter="currentAdjuntoTarget=null;currentImgNaveId='${nave.id}'" ontouchstart="currentAdjuntoTarget=null;currentImgNaveId='${nave.id}'">
         <div>
           <div class="panel-label">Modelos</div>
           <div class="models-chip-list">${modelsHtml}</div>
@@ -2324,7 +2415,7 @@ function confirmCopyItem() {
     // Se copia todo MENOS las fotos; las fotos se reutilizan tal cual (sin duplicarlas en memoria)
     const { adjuntos: adjOrigen, ...resto } = item;
     const c = JSON.parse(JSON.stringify(resto));
-    c.adjuntos = conFotos ? (adjOrigen || []).slice() : ['', '', '', '', ''];
+    c.adjuntos = conFotos ? (adjOrigen || []).filter(a => typeof a === 'string' && a.trim() !== '').slice(0, MAX_ADJUNTOS_ITEM) : [];
     c.id = uid();
     c.createdAt = Date.now();
     c.createdBy = user ? user.username : 'anonimo';

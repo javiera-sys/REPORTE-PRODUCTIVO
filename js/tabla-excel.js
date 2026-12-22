@@ -15,12 +15,12 @@
   'use strict';
 
   var LS_KEY = 'rp_pd_tabla_excel_v1';
-  var cfg = { fijarTitulos: true, colsFijas: 0, verDesc: false };
+  var cfg = { v: 2, fijarTitulos: true, colsFijas: 0, verDesc: true };
   try {
     var g = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
     if (typeof g.fijarTitulos === 'boolean') cfg.fijarTitulos = g.fijarTitulos;
     if (typeof g.colsFijas === 'number' && g.colsFijas >= 0 && g.colsFijas <= 3) cfg.colsFijas = g.colsFijas;
-    if (typeof g.verDesc === 'boolean') cfg.verDesc = g.verDesc;
+    if (g.v === 2 && typeof g.verDesc === 'boolean') cfg.verDesc = g.verDesc;
   } catch (e) { /* sin almacenamiento: se usan los valores por defecto */ }
   function guardarCfg() { try { localStorage.setItem(LS_KEY, JSON.stringify(cfg)); } catch (e) { } }
 

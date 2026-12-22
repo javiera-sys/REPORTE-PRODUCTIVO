@@ -82,6 +82,16 @@
       doc.setFontSize(13); doc.setFont('helvetica', 'bold');
       doc.text(titulo, M, M + 5);
       var ALTO_FOTO = 24;
+      // En tablas anchas el ancho se reparte según el contenido de cada columna
+      if (sm.headers.length > 9) {
+        var pesos = sm.headers.map(function (h, c) {
+          var suma = cuerpo.reduce(function (t, f) { return t + f[c].length; }, 0);
+          var palabra = Math.max.apply(null, texto(h).split(/\s+/).map(function (w) { return w.length; }));
+          return Math.max(4, Math.min(30, suma / cuerpo.length), Math.min(14, palabra + 1));
+        });
+        var totalPesos = pesos.reduce(function (t, n) { return t + n; }, 0);
+        pesos.forEach(function (n, c) { columnas[c] = { cellWidth: (ancho - 2 * M) * n / totalPesos }; });
+      }
       doc.autoTable({
         head: [sm.headers.map(texto)],
         body: cuerpo,
@@ -90,12 +100,12 @@
         tableWidth: ancho - 2 * M,
         theme: 'grid',
         rowPageBreak: 'avoid',
-        styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak', valign: 'middle', lineColor: [205, 215, 215] },
+        styles: { fontSize: sm.headers.length > 14 ? 5.5 : sm.headers.length > 9 ? 6.5 : 8, cellPadding: sm.headers.length > 9 ? 1 : 2, overflow: 'linebreak', valign: 'middle', lineColor: [205, 215, 215] },
         headStyles: { fillColor: [31, 95, 74], textColor: 255 },
         columnStyles: columnas,
         didParseCell: function (d) {
           if (d.section !== 'body') return;
-          var lista = fotos[d.row.index][d.column.index];
+          var lista = (fotos[d.row.index] || {})[d.column.index];
           if (!lista) return;
           var lineas = cuerpo[d.row.index][d.column.index];
           var altoTexto = lineas ? lineas.split('\n').length * 3.4 : 0;
@@ -104,7 +114,7 @@
         },
         didDrawCell: function (d) {
           if (d.section !== 'body') return;
-          var lista = fotos[d.row.index][d.column.index];
+          var lista = (fotos[d.row.index] || {})[d.column.index];
           if (!lista) return;
           var bloque = lista.length * (ALTO_FOTO + 1);
           var y = cuerpo[d.row.index][d.column.index] ? d.cell.y + d.cell.height - 2 - bloque : d.cell.y + (d.cell.height - bloque) / 2;

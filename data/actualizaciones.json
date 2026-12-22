@@ -1,6 +1,20 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxyzsrl2r94e",
+      "tipo": "actualizacion",
+      "version": "2026.12.22-03",
+      "fecha": "2026-12-22T17:43:25.862Z",
+      "usuario": "javier.c",
+      "descripcion": "Corrige el error al descargar el PDF de tablas anchas y ajusta la letra según las columnas",
+      "archivos": [
+        "js/diseno-pdf.js"
+      ],
+      "creados": [],
+      "operaciones": 4,
+      "commitPadre": "ac8c1763488d927ceecd55b90be1e32452e148f6"
+    },
+    {
       "id": "act_mxyywz782vp8",
       "tipo": "actualizacion",
       "version": "2026.12.22-02",

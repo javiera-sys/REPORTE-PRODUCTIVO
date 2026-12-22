@@ -1572,6 +1572,44 @@ textarea.form-input{resize:vertical;min-height:80px;line-height:1.5}
 .btn-session:hover{background:#ccfbf1}
 .btn-session.logged-in{background:#dcfce7;color:#15803d;border-color:#bbf7d0}
 .btn-session.is-admin{background:#fef3c7;color:#92400e;border-color:#fde68a}
+
+/* ============================================================
+   BARRA SUPERIOR: botones de estado más discretos
+   (se conservan todos; solo cambia su aspecto)
+   ============================================================ */
+.top-bar .top-header-row > div:last-child{gap:6px !important}
+.top-bar .top-header-row .conn-status,
+.top-bar .top-header-row .btn-bell,
+.top-bar .top-header-row .btn-session,
+.top-bar .top-header-row #btn-lock-toggle{
+  background:transparent;
+  color:var(--color-text-secondary);
+  border:1px solid var(--color-border-tertiary);
+  box-shadow:none;
+  padding:4px 10px;
+  font-size:11px;
+  font-weight:600;
+  border-radius:16px;
+  gap:5px;
+}
+.top-bar .top-header-row .conn-status i{color:#16a34a}
+.top-bar .top-header-row .conn-status.offline{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+.top-bar .top-header-row .conn-status.offline i{color:#b91c1c}
+.top-bar .top-header-row .btn-bell i{color:#d97706}
+.top-bar .top-header-row .btn-bell.active{background:transparent;color:var(--color-text-secondary);border-color:#bbf7d0}
+.top-bar .top-header-row .btn-bell.active i{color:#16a34a}
+.top-bar .top-header-row .btn-session i{color:var(--accent)}
+.top-bar .top-header-row .btn-session.logged-in,
+.top-bar .top-header-row .btn-session.is-admin{background:transparent;color:var(--color-text-primary);border-color:var(--color-border-tertiary)}
+.top-bar .top-header-row #btn-lock-toggle{color:#b45309;border-color:#f3dfb4}
+.top-bar .top-header-row #btn-lock-toggle.btn-green{color:#15803d;border-color:#bbf7d0}
+.top-bar .top-header-row .btn-bell:hover,
+.top-bar .top-header-row .btn-session:hover,
+.top-bar .top-header-row #btn-lock-toggle:hover{
+  background:var(--color-background-secondary);
+  box-shadow:none;
+  transform:none;
+}
 .user-role-badge{
   display:inline-block;font-size:10px;font-weight:800;
   padding:2px 8px;border-radius:8px;margin-left:6px;

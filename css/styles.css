@@ -3118,3 +3118,475 @@ body.is-locked .ruta-actions-row { display: none !important; }
 .pd-table td .pd-cell-lista{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}
 .pd-table td .pd-cell-area{resize:vertical;min-height:38px;line-height:1.45;white-space:pre;overflow:auto}
 @media (max-width:640px){.pd-table td.pd-td-lista{min-width:150px;max-width:240px}}
+
+
+/* ============================================================
+   MODO NOCTURNO
+   Se activa con la clase "modo-nocturno" en <html> (botón luna/sol).
+   Las reglas de color de más abajo se derivan de las reglas claras
+   existentes; el modo claro no cambia.
+   ============================================================ */
+.btn-theme{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:30px;height:28px;padding:0;flex-shrink:0;
+  background:transparent;color:var(--color-text-secondary);
+  border:1px solid var(--color-border-tertiary);border-radius:16px;
+  cursor:pointer;font-size:14px;line-height:1;
+  transition:background 0.2s, color 0.2s, border-color 0.2s;
+}
+.btn-theme:hover{background:var(--color-background-secondary)}
+.btn-theme i{font-size:15px}
+
+html.modo-nocturno{
+  color-scheme:dark;
+  --color-background-primary:#1a2527;
+  --color-background-secondary:#223033;
+  --color-background-tertiary:#0e1618;
+  --color-border-secondary:#34484b;
+  --color-border-tertiary:#2a3b3e;
+  --color-text-primary:#e7eff0;
+  --color-text-secondary:#9fb3b7;
+  --accent:#2dd4bf;
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.5), 0 1px 1px rgba(0,0,0,0.35);
+  --shadow-md:0 6px 16px -4px rgba(0,0,0,0.55), 0 2px 6px -2px rgba(0,0,0,0.4);
+  --shadow-lg:0 20px 40px -12px rgba(0,0,0,0.65);
+}
+html.modo-nocturno ::placeholder{color:var(--color-text-secondary);opacity:0.85}
+html.modo-nocturno .btn-theme{color:#fbbf24}
+html.modo-nocturno [_echarts_instance_] canvas{filter:invert(1) hue-rotate(180deg)}
+
+/* --- colores derivados de las reglas existentes --- */
+html.modo-nocturno body{
+  background:radial-gradient(1200px 600px at 8% -10%, #283a39 0%, transparent 55%),
+    radial-gradient(1000px 500px at 100% 0%, #1f353c 0%, transparent 50%),
+    var(--color-background-tertiary);
+}
+html.modo-nocturno .top-bar{
+  background:rgba(33,42,44,0.98);
+  border:1px solid rgba(54,66,69,0.60);
+}
+html.modo-nocturno .btn-danger-ghost:hover{
+  background:#3c1c1f;
+}
+html.modo-nocturno .proceso-item:hover{
+  background:#283a39;
+}
+html.modo-nocturno .plano-terminado-badge.pendiente{
+  background:#411b1b;
+  border:1.5px solid #743535;
+  color:#dc5353;
+}
+html.modo-nocturno .plano-terminado-badge.pendiente:hover{
+  background:#4a1d1d;
+}
+html.modo-nocturno .plano-terminado-badge.done{
+  background:#1e422a;
+  color:#82e4a7;
+}
+html.modo-nocturno .plano-terminado-badge.done:hover{
+  background:#254e33;
+}
+html.modo-nocturno .hbtn{
+  background:#212a2c;
+  border:1px solid #364245;
+}
+html.modo-nocturno .hbtn:hover{
+  background:#172e3d;
+}
+html.modo-nocturno .hbtn.danger{
+  background:#212a2c;
+  border-color:#364245;
+}
+html.modo-nocturno .hbtn.danger:hover{
+  background:#3a1a1a;
+}
+html.modo-nocturno .nave-left{
+  background:linear-gradient(180deg,#203030,#212a2c);
+}
+html.modo-nocturno .img-box:hover{
+  background:#20483f;
+}
+html.modo-nocturno .pill-error{
+  background:#401c23;
+  color:#da4764;
+}
+html.modo-nocturno .pill-mejora{
+  background:#243e32;
+  color:#7aeec2;
+}
+html.modo-nocturno .item-card.plano-done{
+  background:linear-gradient(135deg,#1c3925,#1e422a);
+}
+html.modo-nocturno .item-card.item-cancelado{
+  background:#2a2c2f;
+  border-color:#4e5156;
+}
+html.modo-nocturno .search-highlight{
+  background:#625626;
+  color:#eaab88;
+}
+html.modo-nocturno .radio-opt.selected{
+  background:#20483f;
+}
+html.modo-nocturno .select-opt.selected{
+  background:#283a39;
+}
+html.modo-nocturno .search-bar-row{
+  background:rgba(33,42,44,0.98);
+}
+html.modo-nocturno #search-input:focus{
+  background:#212a2c;
+}
+html.modo-nocturno .model-tag{
+  background:#20483f;
+}
+html.modo-nocturno .espacio-imagen{
+  background-color:#253936;
+}
+html.modo-nocturno .espacio-imagen:hover{
+  background-color:#20483f;
+}
+html.modo-nocturno .label-adjuntar{
+  color:#71ebe0;
+}
+html.modo-nocturno .label-adjuntar i{
+  color:#71ebe0;
+}
+html.modo-nocturno .filter-row{
+  background:rgba(33,42,44,0.98);
+}
+html.modo-nocturno .btn-filter:hover{
+  background:#283a39;
+}
+html.modo-nocturno .btn-filter.active{
+  background:#20483f;
+}
+html.modo-nocturno .dashboard-modal{
+  background:#212930;
+}
+html.modo-nocturno .dash-header{
+  background:#212a2c;
+}
+html.modo-nocturno .calendar-section{
+  background:#212a2c;
+}
+html.modo-nocturno .calendar-day{
+  background:#212a2c;
+}
+html.modo-nocturno .calendar-day.today{
+  background-color:#283a39;
+}
+html.modo-nocturno .event-pending{
+  background:#4b421e;
+  color:#ee9856;
+}
+html.modo-nocturno .event-done{
+  background:#1e422a;
+  color:#82e4a7;
+}
+html.modo-nocturno .event-cancelled{
+  background:#411b1b;
+  color:#dc5353;
+}
+html.modo-nocturno .calendar-event-more{
+  background:#283a39;
+}
+html.modo-nocturno .calendar-event-more:hover{
+  background:#20483f;
+}
+html.modo-nocturno .chart-container{
+  background:#212a2c;
+}
+html.modo-nocturno .dash-list-item{
+  background:#212a2c;
+}
+html.modo-nocturno .dash-filter-pill{
+  background:#20483f;
+  color:#89eae3;
+}
+html.modo-nocturno .dash-filter-pill:hover{
+  background:#295b51;
+}
+html.modo-nocturno .btn-bell{
+  background:#4b421e;
+  color:#ee9856;
+  border:1px solid #7e7038;
+}
+html.modo-nocturno .btn-bell.active{
+  background:#1e422a;
+  color:#82e4a7;
+  border-color:#376a49;
+}
+html.modo-nocturno .conn-status{
+  background:#1e422a;
+  color:#82e4a7;
+  border:1px solid #376a49;
+}
+html.modo-nocturno .conn-status.offline{
+  background:#411b1b;
+  color:#dc5353;
+  border-color:#672e2e;
+}
+html.modo-nocturno .sync-status{
+  background:#4b421e;
+  color:#ee9856;
+  border:1px solid #7e7038;
+}
+html.modo-nocturno .sync-status.syncing{
+  background:#283a39;
+  color:#77cee9;
+  border-color:#46736f;
+}
+html.modo-nocturno .version-badge{
+  background-color:#20483f;
+}
+html.modo-nocturno .pg-header{
+  background:#411b1b;
+  border:1.5px solid #743535;
+  color:#dc5353;
+}
+html.modo-nocturno .pg-header:hover{
+  background:#4a1d1d;
+}
+html.modo-nocturno .marcador-wrapper{
+  background:rgba(33,42,44,0.98);
+  border:1px solid rgba(54,66,69,0.60);
+}
+html.modo-nocturno .week-stat-done{
+  background:#1e422a;
+  color:#82e4a7;
+}
+html.modo-nocturno .week-stat-pending{
+  background:#4b421e;
+  color:#ee9856;
+}
+html.modo-nocturno .week-stat-cancelled{
+  background:#411b1b;
+  color:#dc5353;
+}
+html.modo-nocturno .btn-session{
+  background:#283a39;
+  color:#77cee9;
+  border:1px solid #46736f;
+}
+html.modo-nocturno .btn-session:hover{
+  background:#20483f;
+}
+html.modo-nocturno .btn-session.logged-in{
+  background:#1e422a;
+  color:#82e4a7;
+  border-color:#376a49;
+}
+html.modo-nocturno .btn-session.is-admin{
+  background:#4b421e;
+  color:#eaa072;
+  border-color:#7e7038;
+}
+html.modo-nocturno .top-bar .top-header-row .conn-status i{
+  color:#65e293;
+}
+html.modo-nocturno .top-bar .top-header-row .conn-status.offline{
+  background:#411b1b;
+  color:#dc5353;
+  border-color:#672e2e;
+}
+html.modo-nocturno .top-bar .top-header-row .conn-status.offline i{
+  color:#dc5353;
+}
+html.modo-nocturno .top-bar .top-header-row .btn-bell i{
+  color:#ef9a38;
+}
+html.modo-nocturno .top-bar .top-header-row .btn-bell.active{
+  border-color:#376a49;
+}
+html.modo-nocturno .top-bar .top-header-row .btn-bell.active i{
+  color:#65e293;
+}
+html.modo-nocturno .top-bar .top-header-row #btn-lock-toggle{
+  color:#ee9856;
+  border-color:#6b5c3b;
+}
+html.modo-nocturno .top-bar .top-header-row #btn-lock-toggle.btn-green{
+  color:#82e4a7;
+  border-color:#376a49;
+}
+html.modo-nocturno .role-admin{
+  background:#4b421e;
+  color:#eaa072;
+}
+html.modo-nocturno .role-user{
+  background:#283a39;
+  color:#77cee9;
+}
+html.modo-nocturno .role-inactive{
+  background:#411b1b;
+  color:#dc5353;
+}
+html.modo-nocturno .role-protected{
+  background:#625626;
+  color:#eaab88;
+}
+html.modo-nocturno .pg-adjunto-add:hover{
+  background:#20483f;
+}
+@media (max-width: 640px){
+html.modo-nocturno .top-bar{
+  background:rgba(33,42,44,0.98);
+}
+}
+html.modo-nocturno .rte-btn:hover{
+  background:#283a39;
+}
+html.modo-nocturno .rte-btn.rte-btn-active{
+  background:#20483f;
+}
+html.modo-nocturno .day-event-destacado{
+  background:linear-gradient(135deg, #212930, #212a2c);
+}
+html.modo-nocturno .day-event-destacado-tipo.event-pending{
+  background:#4b421e;
+  color:#ee9856;
+}
+html.modo-nocturno .day-event-destacado-tipo.event-done{
+  background:#1e422a;
+  color:#82e4a7;
+}
+html.modo-nocturno .day-event-destacado-tipo.event-cancelled{
+  background:#411b1b;
+  color:#dc5353;
+  border:1px solid #743535;
+}
+html.modo-nocturno .day-event-destacado-desc{
+  background:#212a2c;
+}
+html.modo-nocturno .pg-checkbox:hover{
+  background:#283a39;
+}
+html.modo-nocturno .pg-check-done{
+  background:#1e422a;
+}
+html.modo-nocturno .pg-check-done i{
+  color:#65e293;
+}
+html.modo-nocturno .pg-check-done:hover{
+  background:#254e33;
+}
+html.modo-nocturno .pg-check-review{
+  background:#4b421e;
+}
+html.modo-nocturno .pg-check-review i{
+  color:#ee9856;
+}
+html.modo-nocturno .pg-check-review:hover{
+  background:#625626;
+}
+html.modo-nocturno .pg-item-done{
+  background:linear-gradient(135deg, #1c3925, #1e422a) !important;
+}
+html.modo-nocturno .pg-item-review{
+  background:linear-gradient(135deg, #3f3718, #4b421e) !important;
+}
+html.modo-nocturno .pg-mini-filter{
+  background:rgba(33,42,44,0.70);
+  color:#dc5353;
+}
+html.modo-nocturno .pg-mini-filter:hover{
+  background:#212a2c;
+}
+html.modo-nocturno .pg-subitem-check{
+  background:#212a2c;
+}
+html.modo-nocturno .pg-subitem-check i{
+  color:#65e293;
+}
+html.modo-nocturno .pg-subitem-check:hover{
+  background:#283a39;
+}
+html.modo-nocturno .pg-subitem.is-done{
+  background:linear-gradient(135deg, #1c3925, #1e422a);
+}
+html.modo-nocturno .pg-subitem-del:hover{
+  background:#3c1c1f;
+}
+html.modo-nocturno .pg-subitem-progress{
+  background:#283a39;
+  color:#77cee9;
+  border:1px solid #46736f;
+}
+html.modo-nocturno .pg-subitem-progress.all-done{
+  background:#1e422a;
+  color:#82e4a7;
+  border-color:#376a49;
+}
+html.modo-nocturno .rutas-header{
+  background:#1b3242;
+  color:#65c1f4;
+}
+html.modo-nocturno .rutas-header:hover{
+  background:#203f50;
+}
+html.modo-nocturno .ruta-item.is-done{
+  background:linear-gradient(135deg, #1c3925, #1e422a) !important;
+}
+html.modo-nocturno .ruta-badge.pending{
+  background:#4b421e;
+  color:#ee9856;
+}
+html.modo-nocturno .ruta-badge.pending:hover{
+  background:#625626;
+}
+html.modo-nocturno .ruta-badge.done{
+  background:#1e422a;
+  color:#82e4a7;
+}
+html.modo-nocturno .ruta-badge.done:hover{
+  background:#254e33;
+}
+html.modo-nocturno .ruta-imagen-add:hover{
+  background:#20483f;
+}
+html.modo-nocturno .pd-card-ico.is-excel{
+  background:#1e422a;
+  color:#82e4a7;
+}
+html.modo-nocturno .pd-chip.is-excel{
+  background:#1e422a;
+  color:#82e4a7;
+}
+html.modo-nocturno .pd-act-del:hover{
+  background:#3c1c1f;
+}
+
+/* --- estilos en línea que usa el proyecto --- */
+html.modo-nocturno [style*="background:#fef3c7"],
+html.modo-nocturno [style*="background: #fef3c7"]{background:#4b421e !important}
+html.modo-nocturno [style*="background:#eff6ff"],
+html.modo-nocturno [style*="background: #eff6ff"]{background:#17283d !important}
+html.modo-nocturno [style*="background:#fef08a"],
+html.modo-nocturno [style*="background: #fef08a"]{background:#625a26 !important}
+html.modo-nocturno [style*="background:#f1f5f6"],
+html.modo-nocturno [style*="background: #f1f5f6"]{background:#282f30 !important}
+html.modo-nocturno [style*="background:#e0f2f1"],
+html.modo-nocturno [style*="background: #e0f2f1"]{background:#283a39 !important}
+html.modo-nocturno [style*="background:#dcfce7"],
+html.modo-nocturno [style*="background: #dcfce7"]{background:#1e422a !important}
+html.modo-nocturno [style*="color:#64748b"],
+html.modo-nocturno [style*="color: #64748b"]{color:#7c8a9d !important}
+html.modo-nocturno [style*="color:#1e293b"],
+html.modo-nocturno [style*="color: #1e293b"]{color:#bec9db !important}
+html.modo-nocturno [style*="color:#b45309"],
+html.modo-nocturno [style*="color: #b45309"]{color:#ee9856 !important}
+html.modo-nocturno [style*="color:#1e40af"],
+html.modo-nocturno [style*="color: #1e40af"]{color:#5c79db !important}
+html.modo-nocturno [style*="color:#94a3b8"],
+html.modo-nocturno [style*="color: #94a3b8"]{color:#dbdfe6 !important}
+html.modo-nocturno [style*="color:#92400e"],
+html.modo-nocturno [style*="color: #92400e"]{color:#eaa072 !important}
+html.modo-nocturno [style*="color:#854d0e"],
+html.modo-nocturno [style*="color: #854d0e"]{color:#ebb77d !important}
+html.modo-nocturno [style*="color:#475569"],
+html.modo-nocturno [style*="color: #475569"]{color:#98a5b7 !important}
+html.modo-nocturno [style*="color:#1e3a8a"],
+html.modo-nocturno [style*="color: #1e3a8a"]{color:#7a93dc !important}
+html.modo-nocturno [style*="color:#15803d"],
+html.modo-nocturno [style*="color: #15803d"]{color:#82e4a7 !important}

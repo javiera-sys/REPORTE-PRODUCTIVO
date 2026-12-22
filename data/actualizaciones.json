@@ -1,6 +1,24 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxy4kxfa2x2s",
+      "tipo": "actualizacion",
+      "version": "2026.12.21-08",
+      "fecha": "2026-12-22T03:09:32.086Z",
+      "usuario": "javier.c",
+      "descripcion": "Agrega el modo nocturno: botón luna/sol en la barra superior, preferencia guardada en el dispositivo, tema oscuro completo y salida clara al exportar a PDF o imprimir.",
+      "archivos": [
+        "js/modo-nocturno.js",
+        "index.html",
+        "css/styles.css"
+      ],
+      "creados": [
+        "js/modo-nocturno.js"
+      ],
+      "operaciones": 3,
+      "commitPadre": "ef9b7c4216ed4caeb879006395368a16ad537a6e"
+    },
+    {
       "id": "act_mxy3xqnmcyxd",
       "tipo": "actualizacion",
       "version": "2026.12.21-07",

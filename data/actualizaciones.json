@@ -1,6 +1,23 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mxyywz782vp8",
+      "tipo": "actualizacion",
+      "version": "2026.12.22-02",
+      "fecha": "2026-12-22T17:18:42.740Z",
+      "usuario": "javier.c",
+      "descripcion": "Agrega el botón Descargar PDF (tamaño carta) a las tablas de Excel de Procesos de Diseño",
+      "archivos": [
+        "js/diseno-pdf.js",
+        "index.html"
+      ],
+      "creados": [
+        "js/diseno-pdf.js"
+      ],
+      "operaciones": 3,
+      "commitPadre": "38c678ebe56bfc527aef464071b7c92bf28e0e1b"
+    },
+    {
       "id": "act_mxyy8thk09hu",
       "tipo": "actualizacion",
       "version": "2026.12.22-01",

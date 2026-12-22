@@ -28,6 +28,7 @@
 <script src="js/diseno-busqueda.js"></script>
 <script src="js/diseno-imagenes.js"></script>
 <script src="js/diseno-extra.js"></script>
+<script src="js/diseno-pdf.js"></script>
 
 <!-- Librerías -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -459,6 +460,7 @@
             <button type="button" class="btn btn-excel" onclick="exportPdExcel()"><i class="ti ti-file-spreadsheet"></i> Descargar Excel original</button>
             <button type="button" class="btn btn-sm" onclick="exportPdExcelRebuilt()"><i class="ti ti-table-export"></i> Exportar con mis cambios</button>
             <span style="flex:1"></span>
+            <button type="button" class="btn btn-sm" id="pd-pdf-tabla-btn" onclick="exportPdPdf()"><i class="ti ti-file-type-pdf"></i> Descargar PDF</button>
             <button type="button" class="btn btn-green only-editable" id="pd-save-btn" onclick="savePdChanges()"><i class="ti ti-device-floppy"></i> Guardar cambios del Excel</button>
           </div>
           <div id="pd-editor-bar" style="display:none; gap:8px; margin-bottom:10px;">

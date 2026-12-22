@@ -1057,14 +1057,18 @@
     if (!confirm('¿Guardar estos cambios de apariencia?\n\nSe aplicarán para TODOS los usuarios y dispositivos.')) return;
     var btn = document.getElementById('rpi-btn-aplicar');
     btn.disabled = true;
+    var t0Pers = performance.now();
     guardarEnGithub(borrador).then(function (guardadoOk) {
       guardado = normalizarConfig(guardadoOk);
       guardarCache(guardado);
       aplicarTema(guardado);
       cerrarPanel();
-      toast('✅ Personalización guardada para todos los usuarios.', 'success');
+      if (typeof showSaveSuccessNotification === 'function') showSaveSuccessNotification(performance.now() - t0Pers);
+      else toast('✅ Personalización guardada para todos los usuarios.', 'success');
     }).catch(function (e) {
-      toast('No se pudo guardar: ' + (e && e.message ? e.message : e), 'error');
+      var msgErr = 'No se pudo guardar: ' + (e && e.message ? e.message : e);
+      if (typeof showSaveErrorNotification === 'function') showSaveErrorNotification(msgErr);
+      else toast(msgErr, 'error');
     }).then(function () { btn.disabled = false; });
   }
 
@@ -1074,14 +1078,18 @@
     borrador = clonar(vacio);
     refrescarControles();
     vistaPrevia();
+    var t0Rest = performance.now();
     guardarEnGithub(vacio).then(function (ok) {
       guardado = normalizarConfig(ok);
       guardarCache(guardado);
       aplicarTema(guardado);
       cerrarPanel();
-      toast('✅ Apariencia original restablecida para todos.', 'success');
+      if (typeof showSaveSuccessNotification === 'function') showSaveSuccessNotification(performance.now() - t0Rest);
+      else toast('✅ Apariencia original restablecida para todos.', 'success');
     }).catch(function (e) {
-      toast('No se pudo guardar el restablecimiento: ' + (e && e.message ? e.message : e) + ' (la vista previa sigue sin guardarse)', 'error');
+      var msgErr = 'No se pudo guardar el restablecimiento: ' + (e && e.message ? e.message : e);
+      if (typeof showSaveErrorNotification === 'function') showSaveErrorNotification(msgErr);
+      else toast(msgErr + ' (la vista previa sigue sin guardarse)', 'error');
     });
   }
 

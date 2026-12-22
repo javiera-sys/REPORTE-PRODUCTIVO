@@ -464,23 +464,28 @@ async function crearUsuarioAdmin() {
   renderAdminUsuarios();
 
   // NUEVO: intentar subir automáticamente a GitHub
-  let subidoOk = false;
+  let intentoGithub = false;
   try {
     if (typeof quickSaveGithub === 'function') {
       const cfg = (typeof loadGithubConfig === 'function') ? loadGithubConfig() : null;
       if (cfg && cfg.repo && cfg.token) {
+        intentoGithub = true;
         await quickSaveGithub();
-        subidoOk = true;
       }
     }
   } catch (err) {
     console.warn('No se pudo subir el nuevo usuario a GitHub automáticamente:', err);
+    if (typeof showSaveErrorNotification === 'function') {
+      showSaveErrorNotification('No se pudo subir el nuevo usuario a GitHub: ' + (err && err.message ? err.message : err));
+    }
   }
 
-  if (subidoOk) {
-    alert('✅ Usuario creado y subido a GitHub correctamente.\n\nEl nuevo usuario ya puede iniciar sesión desde cualquier navegador o dispositivo.');
-  } else {
-    alert('✅ Usuario creado.\n\n⚠️ NO se pudo subir automáticamente a GitHub. Presiona "Guardar en GitHub" en el menú lateral para que el usuario quede permanente y funcione en otros dispositivos.');
+  if (!intentoGithub) {
+    if (typeof showSaveErrorNotification === 'function') {
+      showSaveErrorNotification('Usuario creado localmente, pero GitHub no est\u00e1 configurado. Usa "Guardar en GitHub" para guardarlo.');
+    } else {
+      alert('✅ Usuario creado.\n\n⚠️ NO se pudo subir automáticamente a GitHub. Presiona "Guardar en GitHub" en el menú lateral para que el usuario quede permanente y funcione en otros dispositivos.');
+    }
   }
 }
 

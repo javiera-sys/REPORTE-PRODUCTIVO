@@ -514,6 +514,11 @@ function getEditorContent(editorId) {
 function showToast(message, type) {
   try {
     if (!document.body) return;
+    if ((type === 'success' || type === 'ok') && typeof message === 'string' && /^(Actualizaci\u00f3n aplicada|Reversi\u00f3n aplicada)\b/.test(message)) {
+      const duracion = _rpiActSaveT0 > 0 ? (performance.now() - _rpiActSaveT0) : null;
+      showSaveSuccessNotification(duracion);
+      return;
+    }
 
     let container = document.getElementById('rpi-toast-container');
     if (!container) {
@@ -564,6 +569,172 @@ function showToast(message, type) {
     console.warn('showToast error:', err);
   }
 }
+
+let _rpiGhCommitT0 = 0;
+let _rpiActSaveT0 = 0;
+let _rpiActSaveActive = false;
+let _rpiSaveAutoTimer = null;
+let _rpiSaveRemoveTimer = null;
+let _rpiSaveEscHandler = null;
+
+function showSaveNotification(opts) {
+  try {
+    if (!document.body) return;
+    const isSuccess = !!(opts && opts.success);
+    if (_rpiSaveAutoTimer) { clearTimeout(_rpiSaveAutoTimer); _rpiSaveAutoTimer = null; }
+    if (_rpiSaveRemoveTimer) { clearTimeout(_rpiSaveRemoveTimer); _rpiSaveRemoveTimer = null; }
+    if (_rpiSaveEscHandler) { document.removeEventListener('keydown', _rpiSaveEscHandler); _rpiSaveEscHandler = null; }
+
+    const prev = document.getElementById('rpi-save-overlay');
+    if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+
+    const overlay = document.createElement('div');
+    overlay.id = 'rpi-save-overlay';
+    overlay.className = 'rpi-save-overlay';
+    overlay.setAttribute('role', isSuccess ? 'status' : 'alert');
+    overlay.setAttribute('aria-live', isSuccess ? 'polite' : 'assertive');
+
+    const card = document.createElement('div');
+    card.className = 'rpi-save-card ' + (isSuccess ? 'is-success' : 'is-error');
+
+    const iconWrap = document.createElement('div');
+    iconWrap.className = 'rpi-save-icon';
+    iconWrap.innerHTML = '<i class="ti ' + (isSuccess ? 'ti-circle-check' : 'ti-alert-circle') + '"></i>';
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'rpi-save-title';
+    titleEl.textContent = isSuccess ? 'GUARDADO CORRECTAMENTE' : 'ERROR AL GUARDAR';
+
+    const subEl = document.createElement('div');
+    subEl.className = 'rpi-save-sub';
+    if (isSuccess) {
+      const ms = (opts.durationMs === null || opts.durationMs === undefined) ? NaN : Number(opts.durationMs);
+      if (isFinite(ms) && ms >= 0) {
+        subEl.textContent = 'Tiempo de guardado: ' + (ms / 1000).toFixed(1) + ' segundos.';
+      } else {
+        subEl.style.display = 'none';
+      }
+    } else {
+      subEl.textContent = (opts && opts.errorMessage) ? String(opts.errorMessage) : 'No se pudo completar la operaci\u00f3n de guardado.';
+    }
+
+    card.appendChild(iconWrap);
+    card.appendChild(titleEl);
+    card.appendChild(subEl);
+
+    const closeOverlay = () => {
+      if (_rpiSaveAutoTimer) { clearTimeout(_rpiSaveAutoTimer); _rpiSaveAutoTimer = null; }
+      if (_rpiSaveEscHandler) { document.removeEventListener('keydown', _rpiSaveEscHandler); _rpiSaveEscHandler = null; }
+      overlay.classList.remove('is-visible');
+      _rpiSaveRemoveTimer = setTimeout(() => {
+        if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        _rpiSaveRemoveTimer = null;
+      }, 320);
+    };
+
+    if (!isSuccess) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rpi-save-btn';
+      btn.textContent = 'Entendido';
+      btn.addEventListener('click', (ev) => { ev.stopPropagation(); closeOverlay(); });
+      card.appendChild(btn);
+      overlay.addEventListener('click', (ev) => { if (ev.target === overlay) closeOverlay(); });
+    } else {
+      overlay.addEventListener('click', closeOverlay);
+    }
+
+    _rpiSaveEscHandler = (ev) => { if (ev.key === 'Escape') closeOverlay(); };
+    document.addEventListener('keydown', _rpiSaveEscHandler);
+
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => overlay.classList.add('is-visible'));
+    });
+
+    _rpiSaveAutoTimer = setTimeout(closeOverlay, isSuccess ? 2800 : 5500);
+  } catch (err) {
+    console.warn('showSaveNotification error:', err);
+  }
+}
+
+function showSaveSuccessNotification(durationMs) {
+  _rpiGhCommitT0 = 0;
+  _rpiActSaveT0 = 0;
+  _rpiActSaveActive = false;
+  showSaveNotification({ success: true, durationMs: durationMs });
+}
+
+function showSaveErrorNotification(errorMessage) {
+  _rpiGhCommitT0 = 0;
+  _rpiActSaveT0 = 0;
+  _rpiActSaveActive = false;
+  showSaveNotification({ success: false, errorMessage: errorMessage });
+}
+
+(function initGlobalSaveTracker() {
+  if (typeof window !== 'undefined' && typeof window.fetch === 'function' && !window.fetch.__rpiSaveTimed) {
+    const origFetch = window.fetch;
+    const timedFetch = function(input, init) {
+      try {
+        const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+        if (url.indexOf('api.github.com/repos/') !== -1) {
+          const method = ((init && init.method) ? init.method : 'GET').toUpperCase();
+          if ((url.indexOf('/git/ref/heads/') !== -1 && method === 'GET') || (url.indexOf('/contents/') !== -1 && method === 'PUT')) {
+            if (!_rpiGhCommitT0) _rpiGhCommitT0 = performance.now();
+          }
+        }
+      } catch (e) {}
+      return origFetch.apply(this, arguments);
+    };
+    timedFetch.__rpiSaveTimed = true;
+    window.fetch = timedFetch;
+  }
+
+  function observeActualizadorModal(modalEl) {
+    if (!modalEl || modalEl.__rpiObserved) return;
+    modalEl.__rpiObserved = true;
+    ['act-status', 'act-hist-status'].forEach((id) => {
+      const statusEl = document.getElementById(id);
+      if (!statusEl) return;
+      const obs = new MutationObserver(() => {
+        const cls = statusEl.className || '';
+        const txt = (statusEl.textContent || '').trim();
+        if (!statusEl.hidden && cls.indexOf('info') !== -1 && (/^Subiendo la actualizaci/i.test(txt) || /^Revirtiendo/i.test(txt))) {
+          _rpiActSaveT0 = performance.now();
+          _rpiGhCommitT0 = 0;
+          _rpiActSaveActive = true;
+        } else if (_rpiActSaveActive && !statusEl.hidden && cls.indexOf('err') !== -1 && txt) {
+          const cleanMsg = txt.replace(/^[\u274c\s]+/, '').trim();
+          showSaveErrorNotification(cleanMsg);
+        }
+      });
+      obs.observe(statusEl, { childList: true, attributes: true, characterData: true, subtree: true });
+    });
+  }
+
+  function attachBodyWatcher() {
+    if (!document.body) return;
+    const existing = document.getElementById('modal-actualizador');
+    if (existing) { observeActualizadorModal(existing); return; }
+    const bodyObs = new MutationObserver(() => {
+      const m = document.getElementById('modal-actualizador');
+      if (m) {
+        observeActualizadorModal(m);
+        bodyObs.disconnect();
+      }
+    });
+    bodyObs.observe(document.body, { childList: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attachBodyWatcher);
+  } else {
+    attachBodyWatcher();
+  }
+})();
 
 function handleLockToggle() {
   if (isEditableMode) {
@@ -3482,6 +3653,7 @@ async function savePdChanges() {
   } catch (err) {
     console.error('Error al guardar Procesos de Diseño:', err);
     setPdStatus('❌ No se pudo guardar: ' + (err.message || err), 'error');
+    showSaveErrorNotification('No se pudo guardar: ' + (err.message || err));
   } finally {
     if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = original; }
     if (wrap) wrap.classList.remove('pd-loading');
@@ -4494,6 +4666,7 @@ async function pushToGithub() {
     await saveOfflineSnapshot(data);
     setSyncStatusUI('pending');
     setGithubStatus('📦 Sin conexión: tu cambio se guardó en este dispositivo y se subirá a GitHub automáticamente en cuanto vuelva el internet.', 'info');
+    showSaveErrorNotification('Sin conexi\u00f3n a internet. El cambio se respald\u00f3 localmente y se subir\u00e1 cuando vuelva la conexi\u00f3n.');
     return;
   }
 
@@ -4782,12 +4955,10 @@ async function pushToGithub() {
       `${commitSha ? ` (commit ${commitSha})` : ''}.`,
       'ok'
     );
-    showToast(
-      `Cambios guardados correctamente${commitSha ? ' (commit ' + commitSha + ')' : ''}`,
-      'success'
-    );
+    const elapsedMs = performance.now() - t0;
+    showSaveSuccessNotification(elapsedMs);
 
-    const total = Math.round(performance.now() - t0);
+    const total = Math.round(elapsedMs);
     console.log(`[GitHub Save] Usuario: ${sessionUser} | Archivos: ${finalEntries.length} | Blobs nuevos: ${blobsCreados} | Tiempo: ${total}ms | Commit: ${commitSha}`);
 
   } catch (err) {
@@ -4802,7 +4973,7 @@ async function pushToGithub() {
         `Tu cambio quedó respaldado en este dispositivo y se sincronizará automáticamente en cuanto vuelva el internet.`,
         'error'
       );
-      showToast('Sin conexión. El cambio quedó guardado localmente y se subirá al volver el internet.', 'info');
+      showSaveErrorNotification('Se perdi\u00f3 la conexi\u00f3n durante el guardado. El cambio qued\u00f3 respaldado localmente y se subir\u00e1 al volver el internet.');
     } else {
       const detalle = err.message || 'Error desconocido.';
       const pista = (() => {
@@ -4821,7 +4992,8 @@ async function pushToGithub() {
       else if (/404/.test(detalle)) shortMsg = 'Repositorio, rama o ruta no encontrados (404).';
       else if (/409/.test(detalle)) shortMsg = 'El archivo cambió en GitHub (409). Reintenta.';
       else if (/422/.test(detalle)) shortMsg = 'Datos rechazados por GitHub (422). Revisa la rama.';
-      showToast(shortMsg, 'error');
+      else if (detalle) shortMsg = String(detalle).split('\n')[0];
+      showSaveErrorNotification(shortMsg);
     }
   } finally {
     guardadoEnProgreso = false;
@@ -5381,6 +5553,7 @@ async function attemptOfflineSync() {
   const sessionUser = user ? user.username : '(anónimo)';
 
   setSyncStatusUI('syncing');
+  const t0Sync = performance.now();
   try {
     const branch = cfg.branch || 'main';
     const path = cfg.path.trim().replace(/^\/+/, '');
@@ -5396,10 +5569,12 @@ async function attemptOfflineSync() {
     await clearOfflineSnapshot();
     setSyncStatusUI('synced');
     setGithubStatus(`✅ Tus cambios guardados sin conexión ya se sincronizaron con GitHub (usuario: ${sessionUser}).`, 'ok');
+    showSaveSuccessNotification(performance.now() - t0Sync);
   } catch (err) {
     console.error('No se pudo sincronizar el respaldo local:', err);
     setSyncStatusUI('pending');
     setGithubStatus(`❌ No se pudo sincronizar automáticamente: ${err.message || err}`, 'error');
+    showSaveErrorNotification('No se pudo sincronizar con GitHub: ' + (err && err.message ? String(err.message).split('\n')[0] : err));
   }
 }
 

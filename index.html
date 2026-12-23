@@ -1,237 +1,909 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>VECTOR-CAD – Imagen a vectores y DXF</title>
-<link rel="stylesheet" href="css/styles.css?v=4" />
-<script async src="https://docs.opencv.org/4.9.0/opencv.js"></script>
+<html lang="es"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Reporte de Errores - Editable</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f6e8c">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+
+<!-- ⭐ TABLER ICONS DESDE CDN OFICIAL (VERIFICADO) ⭐ -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+
+<!-- Estilos propios -->
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/personalizacion.js"></script>
+<script src="js/modo-nocturno.js"></script>
+<script src="js/catalogos.js"></script>
+<script src="js/redaccion.js"></script>
+<script src="js/contrasena.js"></script>
+<script src="js/calendario.js"></script>
+<script src="js/arrastrar-mueble.js"></script>
+<script src="js/diseno-busqueda.js"></script>
+<script src="js/diseno-imagenes.js"></script>
+<script src="js/diseno-extra.js"></script>
+<script src="js/diseno-pdf.js"></script>
+
+<!-- Librerías -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 20L10 6l4 8 2-4 4 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="2.5" y="18.5" width="3" height="3" fill="currentColor"/><rect x="8.5" y="4.5" width="3" height="3" fill="currentColor"/><rect x="18.5" y="18.5" width="3" height="3" fill="currentColor"/></symbol>
-    <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
-    <symbol id="i-clean" viewBox="0 0 24 24"><path d="M4 20l7-7M9 5l10 10-4 4L5 9zM15 3l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-audit" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z M8.500 12l2.500 2.500 4.500-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
-    <symbol id="i-dxf" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 8H15a5 5 0 010 10H8M9 8l3-3M9 8l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 8H9a5 5 0 000 10h7M15 8l-3-3M15 8l-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-  </defs>
-</svg>
+<body class="is-locked">
 
-<header class="topbar">
-  <div class="brand">
-    <svg class="ic brand-ic"><use href="#i-logo"/></svg>
-    <span class="brand-name">VECTOR<b>-CAD</b></span>
-    <span class="proj" id="projState" data-state="empty"><i class="dot"></i><span id="projText">Sin imagen</span></span>
-  </div>
-  <div class="actions">
-    <div class="grp">
-      <button id="btnOpen" title="Abrir imagen"><svg class="ic"><use href="#i-open"/></svg><span class="lbl">Abrir imagen</span></button>
-      <button id="btnImportDxf" title="Importar y limpiar DXF"><svg class="ic"><use href="#i-open"/></svg><span class="lbl">Importar DXF</span></button>
-    </div>
-    <div class="grp">
-      <button id="btnProcess" class="primary" title="Procesar"><svg class="ic"><use href="#i-play"/></svg><span class="lbl">Procesar</span></button>
-      <button id="btnClean" title="Limpiar geometría"><svg class="ic"><use href="#i-clean"/></svg><span class="lbl">Limpiar</span></button>
-      <button id="btnAudit" title="Auditar duplicados"><svg class="ic"><use href="#i-audit"/></svg><span class="lbl">Auditar</span></button>
-    </div>
-    <div class="grp">
-      <button id="btnUndo" title="Deshacer" aria-label="Deshacer"><svg class="ic"><use href="#i-undo"/></svg></button>
-      <button id="btnRedo" title="Rehacer" aria-label="Rehacer"><svg class="ic"><use href="#i-redo"/></svg></button>
-    </div>
-    <button id="btnExport" class="accent" title="Exportar DXF"><svg class="ic"><use href="#i-dxf"/></svg><span class="lbl">Exportar DXF</span></button>
-  </div>
-</header>
-
-<main class="layout">
-  <!-- PANEL IZQUIERDO: configuración -->
-  <aside class="panel left">
-    <details class="sec" open>
-      <summary><span class="n">1</span>Imagen</summary>
-      <div class="body">
-        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/bmp" />
-        <div class="hint" id="imgInfo">Sin imagen cargada.</div>
-        <div class="hint">JPG, PNG, WEBP o BMP. También puedes arrastrar el archivo sobre el lienzo.</div>
-      </div>
-    </details>
-
-    <details class="sec" open>
-      <summary><span class="n">2</span>Preprocesamiento</summary>
-      <div class="body">
-        <label><span class="lt">Umbral <b class="v"></b></span><input type="range" id="threshold" min="0" max="255" step="1" value="128" /></label>
-        <label class="chk"><input type="checkbox" id="invert" /> Invertir (trazo claro sobre fondo oscuro)</label>
-        <label class="chk"><input type="checkbox" id="autoAnalyze" checked /> Analizar imagen antes de trazar (automático)</label>
-        <label class="chk"><input type="checkbox" id="lineGen" /> Generador de línea (dibuja contornos de una ilustración a color)</label>
-        <label class="chk"><input type="checkbox" id="edges" /> Bordes avanzados (Canny + adaptativo)</label>
-        <label><span class="lt">Nivel de detalle</span><select id="detail"><option value="low">Bajo</option><option value="medium" selected>Medio</option><option value="high">Alto</option><option value="max">Máximo</option></select></label>
-        <label><span class="lt">Sensibilidad <b class="v"></b></span><input type="range" id="sensitivity" min="0" max="100" step="1" value="50" /></label>
-        <details class="adv"><summary>Opciones avanzadas</summary>
-          <label><span class="lt">Contraste <b class="v"></b></span><input type="range" id="contrast" min="0" max="3" step="0.01" value="1" /></label>
-          <label><span class="lt">Brillo <b class="v"></b></span><input type="range" id="brightness" min="-100" max="100" step="1" value="0" /></label>
-          <label><span class="lt">Blur <b class="v"></b></span><input type="range" id="blur" min="0" max="10" step="1" value="0" /></label>
-          <label><span class="lt">Min área (px) <b class="v"></b></span><input type="range" id="minArea" min="0" max="500" step="1" value="20" /></label>
-        </details>
-      </div>
-    </details>
-
-    <details class="sec" open>
-      <summary><span class="n">3</span>Vectorización</summary>
-      <div class="body">
-        <div class="modes">
-          <label class="chk"><input type="radio" name="mode" value="smart" checked /> <span><b>SMART</b> <em>elige el método automáticamente</em></span></label>
-          <label class="chk"><input type="radio" name="mode" value="centerline" /> <span><b>CENTERLINE</b> <em>una línea central por trazo</em></span></label>
-          <label class="chk"><input type="radio" name="mode" value="outline" /> <span><b>OUTLINE</b> <em>contornos de las formas</em></span></label>
+<div class="app">
+  <div class="top-bar">
+    <div class="top-header-row">
+      <div class="top-bar-left">
+        <div>
+          <h1 style="display: flex; align-items: center;">Errores y Mejoras de Producción <span class="version-badge">ISO 1.5</span></h1>
         </div>
-        <details class="adv"><summary>Opciones avanzadas</summary>
-          <label><span class="lt">Simplificación (px) <b class="v"></b></span><input type="range" id="simplify" min="0" max="5" step="0.1" value="1.2" /></label>
-          <label><span class="lt">Grosor máx. trazo (px) <b class="v"></b></span><input type="range" id="strokeMax" min="1" max="40" step="1" value="12" /></label>
-        </details>
       </div>
-    </details>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span class="conn-status" id="conn-status" title="Estado de conexión y sincronización">
+          <i class="ti ti-wifi" aria-hidden="true"></i>
+          <span id="conn-status-label">En línea</span>
+        </span>
+        <span class="sync-status" id="sync-status" style="display:none;" title="Estado de sincronización con GitHub">
+          <i class="ti ti-cloud-off" aria-hidden="true"></i>
+          <span id="sync-status-label">Cambios sin sincronizar</span>
+        </span>
+        <button class="btn-bell" id="btn-notify" onclick="requestNotificationPermission()" title="Activar/Desactivar Notificaciones en Tiempo Real">
+          <i class="ti ti-bell"></i> <span id="notify-label">Notificaciones</span>
+        </button>
+        <button class="btn-session logged-in is-admin" id="btn-session" onclick="openSessionModal()" title="Sesión activa - Clic para cerrar sesión">
+          <i class="ti ti-user" aria-hidden="true"></i>
+          <span id="session-label">👑 JAVIER C</span>
+        </button>
+        <button class="btn btn-amber" id="btn-lock-toggle" onclick="handleLockToggle()" title="Controlar modo de edición"><i class="ti ti-lock"></i> MODO LECTURA 🔒</button>
+      </div>
+    </div>
+    
+    <div class="search-bar-row" style="position:relative;">
+      <i class="ti ti-search"></i>
+      <input type="text" id="search-input" placeholder="Buscar por código de modelo, título o palabra clave..." oninput="filterItems(); mostrarSugerenciasBuscador();" onfocus="mostrarSugerenciasBuscador()" onblur="setTimeout(ocultarSugerenciasBuscador, 150)" autocomplete="off">
+      <button class="search-clear-btn" id="search-clear-btn" style="display: none;" onclick="clearSearch()" title="Limpiar búsqueda"><i class="ti ti-x"></i></button>
+      <div class="autocomplete-list" id="search-autocomplete"></div>
+    </div>
 
-    <details class="sec" open>
-      <summary><span class="n">4</span>Limpieza de geometría</summary>
-      <div class="body">
-        <label class="chk"><input type="checkbox" id="mergeCollinear" checked /> Unificar colineales</label>
-        <label class="chk"><input type="checkbox" id="joinEnable" checked /> Unir trazos (cerrar huecos, quitar traslapes)</label>
-        <label><span class="lt">Distancia de unión (px) <b class="v"></b></span><input type="range" id="joinGap" min="1" max="20" step="0.5" value="4" /></label>
-        <details class="adv"><summary>Opciones avanzadas</summary>
-          <label><span class="lt">Tolerancia (px) <b class="v"></b></span><input type="range" id="tol" min="0.1" max="5" step="0.1" value="1" /></label>
-          <label><span class="lt">Ángulo tol. (°) <b class="v"></b></span><input type="range" id="angTol" min="0.5" max="10" step="0.5" value="3" /></label>
-        </details>
+    <div class="filter-row">
+      <div class="filter-group">
+        <span class="filter-label"><i class="ti ti-filter"></i> Estado:</span>
+        <button class="btn-filter status-filter active" onclick="setFilterStatus('all', this)">Todos</button>
+        <button class="btn-filter status-filter" onclick="setFilterStatus('pending', this)">⏳ Pendientes</button>
+        <button class="btn-filter status-filter" onclick="setFilterStatus('done', this)">✔️ Terminados</button>
+        <button class="btn-filter status-filter" onclick="setFilterStatus('cancelado', this)">🚫 Cancelados</button>
       </div>
-    </details>
-
-    <details class="sec" open>
-      <summary><span class="n">5</span>Exportación</summary>
-      <div class="body">
-        <label><span class="lt">Unidades</span>
-          <select id="units">
-            <option value="mm">Milímetros</option>
-            <option value="cm">Centímetros</option>
-            <option value="in">Pulgadas</option>
-          </select>
-        </label>
-        <label><span class="lt">Escala</span><input type="number" id="scale" value="1" step="0.01" min="0.01" /></label>
-        <details class="adv"><summary>Opciones avanzadas</summary>
-          <label><span class="lt">Decimales</span><input type="number" id="decimals" value="3" min="0" max="6" /></label>
-        </details>
+      
+      <div class="filter-divider"></div>
+      
+      <div class="filter-group">
+        <span class="filter-label"><i class="ti ti-building-factory"></i> Nave:</span>
+        <button class="btn-filter nave-filter active" onclick="setFilterNave('all', this)">Todas</button>
+        <button class="btn-filter nave-filter" onclick="setFilterNave('NAVE 4', this)">Nave 4</button>
+        <button class="btn-filter nave-filter" onclick="setFilterNave('NAVE 2', this)">Nave 2</button>
+        <button class="btn-filter nave-filter" onclick="setFilterNave('TAPICERIA', this)">Tapicería</button>
       </div>
-    </details>
-    <details class="sec" open>
-      <summary><span class="n">6</span>DXF: importar y limpiar</summary>
-      <div class="body">
-        <input type="file" id="dxfFile" accept=".dxf" hidden />
-        <label><span class="lt">Unidades del dibujo</span>
-          <select id="dxfUnits"><option value="mm">Milímetros</option><option value="cm">Centímetros</option><option value="in">Pulgadas</option></select></label>
-        <label><span class="lt">Unir extremos hasta (unidades)</span><input type="number" id="dxfJoin" value="0.5" step="any" min="0" /></label>
-        <label><span class="lt">Tolerancia de duplicados</span><input type="number" id="dxfDup" value="0.05" step="any" min="0" /></label>
-        <label><span class="lt">Alineación angular (°)</span><input type="number" id="dxfAng" value="2" step="0.5" min="0" /></label>
-        <label><span class="lt">Cerrar contornos hasta</span><input type="number" id="dxfClose" value="1" step="any" min="0" /></label>
-        <label><span class="lt">Segmento mínimo</span><input type="number" id="dxfTiny" value="0.1" step="any" min="0" /></label>
-        <label class="chk"><input type="checkbox" id="dxfCompare" checked /> Comparar con el original (rojo punteado)</label>
-        <label class="chk"><input type="checkbox" id="dxfMarks" checked /> Mostrar problemas</label>
-        <div style="display:flex;flex-wrap:wrap;gap:6px">
-          <button id="btnDxfAnalyze">Analizar</button>
-          <button id="btnDxfClean">Limpieza automática</button>
-          <button id="btnDxfUnify">Unificar geometría</button>
-          <button id="btnDxfRepair">Reparar contornos</button>
-          <button id="btnDxfReset">Restablecer</button>
-          <button id="btnDxfExport" class="accent">Exportar DXF limpio</button>
+    </div>
+    
+  </div>        
+    <div class="pg-wrapper" id="pg-wrapper">
+      <div class="pg-header" onclick="togglePGPanel()">
+        <div class="pg-title">
+          <i class="ti ti-alert-triangle" style="font-size: 16px;"></i> 
+          Pendientes Generales 
+          <span id="pg-counter" class="pg-counter" style="display: inline-block;">5</span>
         </div>
-        <div class="hint">Marcadores: amarillo = hueco, rojo = duplicado, naranja = cruce, morado = segmento diminuto, cian = extremo libre o abierto.</div>
+        <i class="ti ti-chevron-down" id="pg-chevron"></i>
       </div>
-    </details>
-  </aside>
-
-  <!-- ESPACIO DE TRABAJO -->
-  <section class="workspace">
-    <div class="toolbar">
-      <div class="tg">
-        <button id="btnFit" title="Ajustar a la vista"><svg class="ic"><use href="#i-fit"/></svg><span class="lbl">Ajustar</span></button>
-        <button id="btnZoomOut" title="Alejar" aria-label="Alejar">−</button>
-        <button id="btnZoomIn" title="Acercar" aria-label="Acercar">+</button>
+      <div id="pg-panel" class="pg-panel" style="display: none;">
+        <div style="display:flex; justify-content:flex-end; margin-bottom: 12px;" class="only-editable">
+          <button class="btn btn-sm btn-purple" onclick="openAddPG()"><i class="ti ti-plus"></i> Nuevo Pendiente General</button>
+        </div>
+        <div id="pg-list"></div>
       </div>
-      <div class="tg">
-        <label class="tgl"><input type="checkbox" id="showImage" checked /><span>Imagen</span></label>
-        <label class="tgl"><input type="checkbox" id="showVectors" checked /><span>Vectores</span></label>
-        <label class="tgl"><input type="checkbox" id="showNodes" /><span>Nodos</span></label>
-      </div>
-      <label class="clr">Color <input type="color" id="vecColor" value="#00e0ff" /></label>
     </div>
-    <div class="canvas-wrap" id="canvasWrap">
-      <canvas id="view"></canvas>
-      <div id="overlayMsg" class="overlay-msg">Carga una imagen para comenzar.</div>
+<!-- ⭐ NUEVO APARTADO: RUTAS ⭐ -->
+<div class="rutas-wrapper" id="rutas-wrapper">
+  <div class="rutas-header" onclick="toggleRutasPanel()">
+    <div class="rutas-title">
+      <i class="ti ti-route" style="font-size: 16px;"></i> 
+      RUTAS 
+      <span id="rutas-counter" class="rutas-counter" style="display: inline-block;">0</span>
     </div>
-  </section>
+    <i class="ti ti-chevron-down" id="rutas-chevron"></i>
+  </div>
+  <div id="rutas-panel" class="rutas-panel" style="display: none;">
+    <div style="display:flex; justify-content:flex-end; margin-bottom: 12px;" class="only-editable">
+      <button class="btn btn-sm btn-purple" onclick="openAddRuta()"><i class="ti ti-plus"></i> Nueva Ruta</button>
+    </div>
+    <div id="rutas-list"></div>
+  </div>
+</div>
 
-  <!-- PANEL DERECHO: resultados -->
-  <aside class="panel right">
-    <details class="sec" open>
-      <summary>Estadísticas</summary>
-      <div class="body"><div id="stats" class="stats">—</div></div>
-    </details>
-    <details class="sec" open>
-      <summary>Auditoría</summary>
-      <div class="body"><div id="audit" class="stats">Sin auditoría ejecutada.</div></div>
-    </details>
-    <details class="sec" open>
-      <summary>Registro</summary>
-      <div class="body"><div id="log" class="log"></div></div>
-    </details>
-  </aside>
-</main>
+    <div class="marcador-wrapper">
+      <div class="marcador-header">
+        <div class="marcador-title" style="margin-bottom:0;"><i class="ti ti-chart-donut-2"></i> Marcador</div>
+        <div class="marcador-mode-switch" role="group" aria-label="Modo de conteo del marcador">
+          <button type="button" class="marcador-mode-btn active" id="marcador-mode-cambios" onclick="setMarcadorModo('cambios')"><i class="ti ti-list-check"></i> CAMBIOS</button>
+          <button type="button" class="marcador-mode-btn" id="marcador-mode-global" onclick="setMarcadorModo('global')"><i class="ti ti-world"></i> GLOBAL</button>
+        </div>
+      </div>
+      <div class="marcador-grid">
+        <div class="week-stat-card week-stat-pending">
+          <div class="week-stat-count" id="marcador-count-pendiente">0</div>
+          <div class="week-stat-label"><i class="ti ti-hourglass"></i> Pendientes</div>
+        </div>
+        <div class="week-stat-card week-stat-done">
+          <div class="week-stat-count" id="marcador-count-terminado">0</div>
+          <div class="week-stat-label"><i class="ti ti-circle-check"></i> Terminados</div>
+        </div>
+        <div class="week-stat-card week-stat-cancelled">
+          <div class="week-stat-count" id="marcador-count-cancelado">0</div>
+          <div class="week-stat-label"><i class="ti ti-ban"></i> Cancelados</div>
+        </div>
+      </div>
+    </div>                    
+  <div id="naves-container"></div>
+</div>
 
-<div id="geoModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="geoTitle">
-  <div class="modal-box">
-    <h2 id="geoTitle">¿Cómo convertir las geometrías?</h2>
-    <p class="hint">Elige una opción para iniciar el procesamiento.</p>
-    <label class="opt"><input type="radio" name="geomode" value="lines" />
-      <svg class="oi" viewBox="0 0 48 32"><path d="M4 26L16 8l10 14 18-16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>
-      <span><b>Líneas</b><em>Todo en segmentos rectos. Las curvas se aproximan con varios segmentos; esquinas y ángulos se conservan.</em></span></label>
-    <label class="opt"><input type="radio" name="geomode" value="curves" />
-      <svg class="oi" viewBox="0 0 48 32"><path d="M4 28C10 4 38 4 44 28" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
-      <span><b>Curvas</b><em>Prioriza arcos y círculos reales (más sensible). Evita representar curvas con muchos segmentos.</em></span></label>
-    <label class="opt"><input type="radio" name="geomode" value="mixed" checked />
-      <svg class="oi" viewBox="0 0 48 32"><path d="M4 26H16" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M16 26C20 6 32 6 34 20L44 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>
-      <span><b>Mixto <i class="rec">recomendado</i></b><em>Detecta automáticamente: curvas como arcos o círculos; rectas, esquinas y chaflanes como líneas.</em></span></label>
-    <div class="modal-actions">
-      <button id="geoCancel" type="button">Cancelar</button>
-      <button id="geoOk" type="button" class="primary">Procesar</button>
+<button class="side-menu-toggle" id="side-menu-toggle" onclick="toggleSideMenu()" title="Abrir menú de acciones" aria-expanded="false" aria-controls="side-menu">
+  <i class="ti ti-layout-sidebar-right-expand" aria-hidden="true"></i>
+</button>
+<div class="side-menu-backdrop" id="side-menu-backdrop" onclick="closeSideMenu()"></div>
+<div class="side-menu" id="side-menu" role="dialog" aria-label="Menú de acciones">
+    <div class="side-menu-header">
+      <h3>Acciones</h3>
+      <button type="button" class="btn-ghost btn" onclick="closeSideMenu()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="side-menu-body">
+      <button type="button" class="btn btn-purple only-editable" onclick="closeSideMenu(); openAddNave()"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo mueble</button>
+      <div class="dropdown-wrap only-editable gh-row">
+        <button type="button" class="btn btn-github gh-save-btn" id="main-gh-btn" onclick="closeSideMenu(); quickSaveGithub()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18.92-.26 1.9-.39 2.88-.39s1.96.13 2.88.39c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.35.78 1.05.78 2.11v3.13c0 .31.21.68.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"></path>
+          </svg>
+          <span>Guardar en GitHub</span>
+        </button>
+        <button type="button" class="btn btn-github gh-settings-btn" onclick="closeSideMenu(); openGithubModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+      <button type="button" class="btn btn-green only-editable" onclick="closeSideMenu(); triggerImport()"><i class="ti ti-upload" aria-hidden="true"></i> Importar Datos</button>
+      <div class="dropdown-wrap">
+        <button type="button" class="btn btn-excel" id="excel-menu-btn" onclick="closeSideMenu(); toggleExcelMenu(event)"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel <i class="ti ti-chevron-down" style="font-size:12px"></i></button>
+      </div>
+      <button type="button" class="btn btn-purple only-editable admin-principal-only" onclick="closeSideMenu(); openExport('zip')"><i class="ti ti-package" aria-hidden="true"></i> Descargar Repositorio</button>
+      <button type="button" class="btn only-editable admin-principal-only" id="main-gh-revert-btn" onclick="closeSideMenu(); quickRevertGithub()" style="background:var(--color-text-secondary, #6b7280);color:#fff;"><i class="ti ti-history" aria-hidden="true"></i> Restaurar última versión</button>
+      <button type="button" class="btn btn-navy only-editable admin-principal-only" onclick="closeSideMenu(); openActualizador()"><i class="ti ti-file-code" aria-hidden="true"></i> Actualizador de código</button>
+      <button type="button" class="btn btn-purple admin-principal-only" onclick="closeSideMenu(); openPersonalizacion()"><i class="ti ti-palette" aria-hidden="true"></i> Personalización</button>
+      <button type="button" class="btn btn-purple admin-principal-only" onclick="closeSideMenu(); openLogoAplicacion()"><i class="ti ti-photo-plus" aria-hidden="true"></i> Logo de la aplicación</button>
+      <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openDashboard()"><i class="ti ti-chart-bar" aria-hidden="true"></i> Estadísticas</button>
+      <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openCalendarioActividades()"><i class="ti ti-calendar-event" aria-hidden="true"></i> Calendario de actividades</button>
+      <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openExport('pdf')"><i class="ti ti-file-text" aria-hidden="true"></i> Exportar PDF Final</button>
+      <button type="button" class="btn" id="btn-download-offline" onclick="closeSideMenu(); downloadOfflineVersion()" style="background:var(--color-text-secondary, #6b7280);color:#fff;"><i class="ti ti-cloud-download" aria-hidden="true"></i> Descargar versión offline</button>
+      <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openProcesosDiseno()"><i class="ti ti-clipboard-list" aria-hidden="true"></i> Procesos de diseño</button>
+      <button type="button" class="btn btn-navy" onclick="closeSideMenu(); openRepos()"><i class="ti ti-brand-github" aria-hidden="true"></i> Mis repositorios <span id="repos-count" class="repos-count"></span></button>
+      <button type="button" class="btn btn-purple admin-principal-only" onclick="closeSideMenu(); openAdminUsuarios()"><i class="ti ti-users" aria-hidden="true"></i> Administración → Usuarios</button>
+    </div>
+</div>
+
+<button class="scroll-top-btn visible" id="scroll-top-btn" title="Navegar" aria-label="Navegar"><i class="ti ti-arrow-down"></i></button>
+
+<!-- Modal de Autenticación -->
+<div class="modal-bg" id="modal-auth" onclick="if(event.target===this) closeModal('modal-auth')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Permiso de Edición</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-auth')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="auth-icon-wrap"><i class="ti ti-shield-lock"></i></div>
+    <div class="auth-title">Permiso de Edición</div>
+    <div class="auth-subtitle">Ingresa la contraseña de producción para desbloquear</div>
+    <div class="form-group">
+      <input class="form-input" type="password" id="auth-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')validatePassword()">
+    </div>
+    <div class="form-footer" style="justify-content: center; padding-top: 1rem; border-top: none; margin-top: 0.5rem;">
+      <button type="button" class="btn" onclick="closeModal('modal-auth')">Cancelar</button>
+      <button type="button" class="btn btn-navy" onclick="validatePassword()">Desbloquear</button>
     </div>
   </div>
 </div>
 
-<footer class="statusbar">
-  <span class="si"><i class="dot" id="stDot"></i><span id="stProc">Listo</span></span>
-  <span class="si" id="stDims">Sin imagen cargada.</span>
-  <span class="si" id="stUnits"></span>
-  <span class="si grow" id="stOp"></span>
-</footer>
+<!-- Modal de Login -->
+<div class="modal-bg" id="modal-session" onclick="if(event.target===this) closeModal('modal-session')">
+  <div class="modal" style="width: 400px;" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Iniciar sesión</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-session')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="auth-icon-wrap"><i class="ti ti-user-circle"></i></div>
+    <div class="auth-title">Acceso al sistema</div>
+    <div class="auth-subtitle">Ingresa tus credenciales.</div>
+    <div class="form-group">
+      <label class="form-label">Usuario</label>
+      <input class="form-input" type="text" id="session-username" placeholder="usuario" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Contraseña</label>
+      <input class="form-input" type="password" id="session-password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      <p id="session-error" style="display:none; color:var(--red); font-size:12px; margin-top:6px;"></p>
+    </div>
+    <div class="form-footer" style="justify-content: center;">
+      <button type="button" class="btn" onclick="closeModal('modal-session')">Cancelar</button>
+      <button type="button" class="btn btn-navy" onclick="doLogin()">Entrar</button>
+    </div>
+  </div>
+</div>
 
-<script src="js/imageProcessor.js?v=4"></script>
-<script src="js/imageAnalyzer.js?v=4"></script>
-<script src="js/lineArt.js?v=4"></script>
-<script src="js/centerline.js?v=4"></script>
-<script src="js/outline.js?v=4"></script>
-<script src="js/smartVectorizer.js?v=6"></script>
-<script src="js/geometryCleaner.js?v=4"></script>
-<script src="js/joiner.js?v=6"></script>
-<script src="js/duplicateDetector.js?v=4"></script>
-<script src="js/curveFitter.js?v=6"></script>
-<script src="js/dxfExporter.js?v=6"></script>
-<script src="js/vectorEditor.js?v=5"></script>
-<script src="js/qualityChecker.js?v=4"></script>
-<script src="js/app.js?v=6"></script>
-<script src="js/ui.js?v=4"></script>
-<script src="js/dxfImporter.js?v=4"></script>
-<script src="js/dxfCleaner.js?v=4"></script>
-<script src="js/cncAudit.js?v=4"></script>
-<script src="js/dxfTool.js?v=5"></script>
-<script src="js/lineEditor.js?v=5"></script>
-<script src="js/landing.js?v=1"></script>
-</body>
-</html>
+<!-- Modal Administración de Usuarios -->
+<div class="modal-bg" id="modal-admin-usuarios" onclick="if(event.target===this) closeModal('modal-admin-usuarios')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Administración → Usuarios</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-admin-usuarios')"><i class="ti ti-x"></i></button>
+    </div>
+    <h3><i class="ti ti-users"></i> Usuarios existentes</h3>
+    <div id="admin-usuarios-list" class="access-list" style="max-height: 240px;"></div>
+    <h3><i class="ti ti-user-plus"></i> Crear nuevo usuario</h3>
+    <div class="form-group">
+      <label class="form-label">Nombre completo</label>
+      <input class="form-input" type="text" id="nu-nombre" placeholder="Ej: JAVIER C">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Usuario (login)</label>
+      <input class="form-input" type="text" id="nu-username" placeholder="Ej: javier.c">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Contraseña</label>
+      <input class="form-input" type="password" id="nu-password" placeholder="Mínimo 4 caracteres">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Rol</label>
+      <select class="form-input" id="nu-rol">
+        <option value="user">Usuario normal</option>
+        <option value="admin">Administrador</option>
+      </select>
+    </div>
+    <div class="form-footer" style="justify-content: flex-end;">
+      <button type="button" class="btn btn-green" onclick="crearUsuarioAdmin()"><i class="ti ti-plus"></i> Crear usuario</button>
+    </div>
+  </div>
+</div>
+
+<!-- Autorización para editar fecha -->
+<div class="modal-bg" id="modal-fecha-auth" onclick="if(event.target===this){pendingFechaUnlockItemId=null; closeModal('modal-fecha-auth')}">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Editar Fecha</h2>
+      <button type="button" class="btn-ghost btn" onclick="pendingFechaUnlockItemId=null; closeModal('modal-fecha-auth')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="auth-icon-wrap"><i class="ti ti-calendar-cog"></i></div>
+    <div class="auth-title">Modificar fecha existente</div>
+    <div class="auth-subtitle">Ingresa la contraseña para cambiarla.</div>
+    <div class="form-group">
+      <input class="form-input" type="password" id="fecha-auth-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')validateFechaAuth()">
+      <p id="fecha-auth-error" style="display:none; color:var(--red); font-size:12px; margin-top:6px;">❌ Contraseña incorrecta.</p>
+    </div>
+    <div class="form-footer" style="justify-content: center; padding-top: 1rem; border-top: none; margin-top: 0.5rem;">
+      <button type="button" class="btn" onclick="pendingFechaUnlockItemId=null; closeModal('modal-fecha-auth')">Cancelar</button>
+      <button type="button" class="btn btn-navy" onclick="validateFechaAuth()">Desbloquear</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Gestión de Accesos -->
+<div class="modal-bg" id="modal-manage-access" onclick="if(event.target===this) closeModal('modal-manage-access')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Administrar Accesos</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-manage-access')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Contraseñas activas</label>
+      <div class="access-list" id="access-list"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label class="form-label">Agregar nueva contraseña</label>
+      <div class="access-add-row">
+        <input class="form-input" type="text" id="new-access-password" placeholder="Ej. Inge12345" onkeydown="if(event.key==='Enter')addAccessPassword()">
+        <button type="button" class="btn btn-purple btn-sm" onclick="addAccessPassword()" style="flex-shrink:0;"><i class="ti ti-plus"></i> Agregar</button>
+      </div>
+    </div>
+    <div class="form-footer" style="justify-content: center;">
+      <button type="button" class="btn btn-navy" onclick="closeModal('modal-manage-access')">Listo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nuevo Mueble -->
+<div class="modal-bg" id="modal-nave">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Nuevo mueble</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-nave')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nave <span style="color:var(--red)">*</span></label>
+      <div class="select-group" id="nave-select">
+        <div class="select-opt" onclick="selectNave(this,'NAVE 4')">Nave 4</div>
+        <div class="select-opt" onclick="selectNave(this,'NAVE 2')">Nave 2</div>
+        <div class="select-opt" onclick="selectNave(this,'TAPICERIA')">Tapicería</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Consola (ej: CONSOLA 6531)</label>
+      <input class="form-input" type="text" id="new-consola" placeholder="CONSOLA 6531">
+    </div>
+    <div class="form-group" style="position:relative;">
+      <label class="form-label">Códigos de mueble</label>
+      <div class="tag-input-area" id="tag-area" onclick="document.getElementById('tag-input').focus()">
+        <input class="tag-real-input" id="tag-input" placeholder="IFD6531CNSBL" autocomplete="off" onkeydown="handleTagKey(event)" oninput="handleTagInput(event)" onfocus="mostrarSugerenciasTagModal()" onblur="setTimeout(ocultarSugerenciasTagModal, 150)">
+      </div>
+      <div class="autocomplete-list" id="tag-autocomplete" style="top: 100%;"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tipo de registro</label>
+      <div class="radio-group" id="tipo-select">
+        <label class="radio-opt selected" onclick="selectTipo(this,'ambos')"><input type="radio" name="tipo" value="ambos" checked=""> Errores y mejoras</label>
+        <label class="radio-opt" onclick="selectTipo(this,'errores')"><input type="radio" name="tipo" value="errores"> Solo errores</label>
+        <label class="radio-opt" onclick="selectTipo(this,'mejoras')"><input type="radio" name="tipo" value="mejoras"> Solo mejoras</label>
+      </div>
+    </div>
+    <div class="form-footer">
+      <button type="button" class="btn" onclick="closeModal('modal-nave')">Cancelar</button>
+      <button type="button" class="btn btn-purple" onclick="addNave()">Agregar mueble</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Dashboard CON CALENDARIO -->
+<div class="modal-bg" id="modal-dashboard" onclick="if(event.target===this) closeModal('modal-dashboard')">
+  <div class="modal dashboard-modal" onclick="event.stopPropagation()">
+    <div class="dash-header">
+      <h2 style="margin:0; display:flex; align-items:center; gap:8px;"><i class="ti ti-chart-pie" style="color:var(--accent)"></i> Estadísticas</h2>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-green" onclick="generateStatsPDF()"><i class="ti ti-file-type-pdf"></i> Generar Reporte Estadístico</button>
+        <button type="button" class="btn-ghost btn" onclick="closeModal('modal-dashboard')"><i class="ti ti-x"></i></button>
+      </div>
+    </div>
+
+    <div class="dash-content">
+      <div class="charts-section">
+        <div class="chart-container">
+          <h3 style="margin-top:0; font-size:14px; color:var(--color-text-secondary);">1. Tipo de Reporte</h3>
+          <div id="chart-tipo" class="chart-box"></div>
+        </div>
+        <div class="chart-container">
+          <h3 style="margin-top:0; font-size:14px; color:var(--color-text-secondary);">2. Impacto por Área</h3>
+          <div id="chart-impacto" class="chart-box"></div>
+        </div>
+        <div class="chart-container" style="grid-column: 1 / -1;">
+          <h3 style="margin-top:0; font-size:14px; color:var(--color-text-secondary); display:flex; justify-content:space-between; align-items:center;">
+            3. Clasificación del Reporte
+            <span id="filter-badge-tipo" class="dash-filter-pill" style="display:none;" onclick="clearDashFilter('tipo')"></span>
+          </h3>
+          <div id="chart-clasificacion" class="chart-box" style="min-height:250px;"></div>
+        </div>
+        
+        <div class="chart-container" style="grid-column: 1 / -1; height: auto; min-height: auto; background: #eff6ff; border-color: #bfdbfe;">
+          <h3 style="margin-top:0; font-size:15px; color:#1e3a8a; display:flex; align-items:center; gap:6px;">
+            <i class="ti ti-robot"></i> Conclusiones Automáticas
+          </h3>
+          <div id="dash-conclusions" style="font-size:13px; color:#1e40af; line-height:1.6;">
+            Cargando análisis...
+          </div>
+        </div>
+
+        <div class="chart-container" style="grid-column: 1 / -1; height: auto;">
+          <h3 style="margin-top:0; font-size:14px; color:var(--color-text-secondary); display:flex; justify-content:space-between; align-items:center;">
+            4. Modelos Relacionados
+            <div>
+              <span id="filter-badge-clasif" class="dash-filter-pill" style="display:none;" onclick="clearDashFilter('clasificacion')"></span>
+              <span id="filter-badge-impacto" class="dash-filter-pill" style="display:none;" onclick="clearDashFilter('impacto')"></span>
+            </div>
+          </h3>
+          <div id="dash-list" class="dash-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Módulo PROCESOS DE DISEÑO -->
+<div class="modal-bg" id="modal-procesos-diseno" onclick="if(event.target===this) closeProcesosDiseno()">
+  <div class="modal dashboard-modal" onclick="event.stopPropagation()">
+    <div class="dash-header">
+      <h2 style="margin:0; display:flex; align-items:center; gap:8px;"><i class="ti ti-clipboard-list" style="color:var(--accent)"></i> Procesos de Diseño</h2>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span class="conn-status" id="pd-mode-badge" style="background:#f1f5f6;color:var(--color-text-secondary);border-color:var(--color-border-secondary);">
+          <i class="ti ti-eye" aria-hidden="true"></i> <span id="pd-mode-label">Solo lectura</span>
+        </span>
+        <button type="button" class="btn-ghost btn" onclick="closeProcesosDiseno()"><i class="ti ti-x"></i></button>
+      </div>
+    </div>
+    <div style="padding:16px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; flex:1;">
+      <p id="pd-status" style="font-size:12px;margin:0;line-height:1.4;display:none"></p>
+      <div id="pd-list-view" style="display: block;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+          <p style="font-size:12.5px; color:var(--color-text-secondary); margin:0; flex:1;">Elige un apartado:</p>
+          <button type="button" class="btn btn-green only-editable" id="pd-add-submodule-btn" onclick="addPdSubmodule()"><i class="ti ti-plus"></i> Agregar apartado</button>
+        </div>
+        <div style="position:relative; margin-bottom:12px;">
+          <i class="ti ti-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--color-text-secondary); font-size:15px; pointer-events:none;"></i>
+          <input type="text" id="pd-search-input" placeholder="Buscar apartado por nombre..." autocomplete="off" oninput="filterPdSubmodules()" style="width:100%; padding:10px 38px 10px 38px; border-radius:10px; border:1px solid var(--color-border-secondary); background:var(--color-background-secondary); font-size:13px; font-family:var(--font-sans); color:var(--color-text-primary);">
+          <button type="button" id="pd-search-clear" onclick="clearPdSearch()" style="display: none; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--color-text-secondary); padding: 5px; border-radius: 6px;"><i class="ti ti-x"></i></button>
+        </div>
+        <div id="pd-submodule-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <div id="pd-table-view" style="display:none;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-ghost btn" onclick="backToPdList()"><i class="ti ti-arrow-left"></i></button>
+          <h3 id="pd-current-title" style="margin:0; font-size:15px;"></h3>
+        </div>
+        <div id="pd-excel-view">
+          <div id="pd-toolbar" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+            <button type="button" class="btn btn-green only-editable" onclick="triggerPdImport()"><i class="ti ti-upload"></i> Importar Excel</button>
+            <input type="file" id="pd-import-input" accept=".xlsx,.xls" style="display:none" onchange="handlePdImport(event)">
+            <button type="button" class="btn btn-excel" onclick="exportPdExcel()"><i class="ti ti-file-spreadsheet"></i> Descargar Excel original</button>
+            <button type="button" class="btn btn-sm" onclick="exportPdExcelRebuilt()"><i class="ti ti-table-export"></i> Exportar con mis cambios</button>
+            <span style="flex:1"></span>
+            <button type="button" class="btn btn-sm" id="pd-pdf-tabla-btn" onclick="exportPdPdf()"><i class="ti ti-file-type-pdf"></i> Descargar PDF</button>
+            <button type="button" class="btn btn-green only-editable" id="pd-save-btn" onclick="savePdChanges()"><i class="ti ti-device-floppy"></i> Guardar cambios del Excel</button>
+          </div>
+          <div id="pd-editor-bar" style="display:none; gap:8px; margin-bottom:10px;">
+            <button type="button" class="btn btn-sm" onclick="addPdRow()"><i class="ti ti-row-insert-bottom"></i> Insertar fila</button>
+            <button type="button" class="btn btn-sm" onclick="addPdColumn()"><i class="ti ti-column-insert-right"></i> Insertar columna</button>
+          </div>
+          <div id="pd-table-wrap" style="overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--color-border-tertiary); border-radius:12px;">
+            <table class="pd-table" id="pd-table">
+              <thead id="pd-table-head"></thead>
+              <tbody id="pd-table-body"></tbody>
+            </table>
+          </div>
+          <div id="pd-empty-state" style="display:none; text-align:center; padding:2.5rem 1rem; color:var(--color-text-secondary);">
+            <i class="ti ti-file-spreadsheet" style="font-size:32px; opacity:0.5;"></i>
+            <p style="margin-top:8px;">Todavía no hay datos. Usa "Importar Excel" para cargar un archivo.</p>
+          </div>
+        </div>
+        <div id="pd-pdf-view" style="display:none;">
+          <div id="pd-pdf-toolbar" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+            <button type="button" class="btn btn-green" id="pd-pdf-upload-btn" onclick="triggerPdPdfUpload()"><i class="ti ti-upload"></i> Subir PDF</button>
+            <input type="file" id="pd-pdf-input" accept=".pdf,application/pdf" style="display:none" onchange="handlePdPdfUpload(event)">
+            <button type="button" class="btn btn-navy" id="pd-pdf-download-btn" onclick="downloadPdPdf()" style="display:none;"><i class="ti ti-download"></i> Descargar PDF</button>
+            <span style="flex:1"></span>
+            <button type="button" class="btn btn-amber only-editable-pd" id="pd-pdf-replace-btn" onclick="triggerPdPdfUpload()" style="display:none;"><i class="ti ti-replace"></i> Sustituir PDF</button>
+            <button type="button" class="btn btn-danger-ghost only-editable-pd" id="pd-pdf-delete-btn" onclick="deletePdPdf()" style="display:none;"><i class="ti ti-trash"></i> Eliminar PDF</button>
+          </div>
+          <div id="pd-pdf-viewer-wrap" style="display:none; border:1px solid var(--color-border-tertiary); border-radius:12px; overflow:hidden;">
+            <iframe id="pd-pdf-viewer" style="width:100%; height:100%; border:none;" title="Visor de PDF"></iframe>
+          </div>
+          <div id="pd-pdf-empty-state" style="text-align:center; padding:2.5rem 1rem; color:var(--color-text-secondary);">
+            <i class="ti ti-file-type-pdf" style="font-size:32px; opacity:0.5;"></i>
+            <p style="margin-top:8px;">Todavía no hay un PDF cargado. Usa "Subir PDF" para agregarlo.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Crear/editar apartado -->
+<div class="modal-bg" id="modal-pd-submodule">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 id="pd-submodule-modal-title">Nuevo apartado</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-pd-submodule')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nombre del apartado</label>
+      <input class="form-input" type="text" id="pd-submodule-name" placeholder="Ej: Ficha Técnica de Tolerancias">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tipo de apartado</label>
+      <div class="radio-group">
+        <label class="radio-opt selected" id="pd-submodule-type-excel-opt" onclick="selectPdSubmoduleType('excel')"><input type="radio" name="pd-submodule-type" value="excel" checked=""> <i class="ti ti-file-spreadsheet"></i> Excel</label>
+        <label class="radio-opt" id="pd-submodule-type-pdf-opt" onclick="selectPdSubmoduleType('pdf')"><input type="radio" name="pd-submodule-type" value="pdf"> <i class="ti ti-file-type-pdf"></i> PDF</label>
+      </div>
+      <p id="pd-submodule-type-locked-note" style="font-size:11px; color:var(--color-text-secondary); margin-top:6px; display:none;">El tipo no se puede cambiar una vez que el apartado ya tiene datos cargados.</p>
+    </div>
+    <div class="form-footer">
+      <button type="button" class="btn" onclick="closeModal('modal-pd-submodule')">Cancelar</button>
+      <button type="button" class="btn btn-navy" id="pd-submodule-save-btn" onclick="confirmPdSubmoduleModal()">Crear apartado</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Variantes IUP -->
+<div class="modal-bg" id="modal-iup">
+  <div class="modal" style="width:400px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Agrupar variantes IUP</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-iup')"><i class="ti ti-x"></i></button>
+    </div>
+    <p style="font-size:13px; color:var(--color-text-secondary); margin-top:-5px; line-height:1.4" id="iup-modal-desc"></p>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:15px;" id="iup-quick-actions">
+        <button type="button" class="btn btn-purple" onclick="iupAddAll()">Agregar todas las variantes</button>
+        <button type="button" class="btn btn-green" onclick="iupAddSingle()">Solo agregar <span id="iup-single-code"></span></button>
+        <button type="button" class="btn btn-amber" onclick="iupToggleSelectionView()">Elegir variantes manualmente</button>
+    </div>
+    <div id="iup-selection-view" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <label style="font-size:12px; font-weight:600;">Variantes encontradas:</label>
+            <div style="display:flex; gap:10px;">
+                <a href="#" style="font-size:11px; color:var(--accent); text-decoration:none;" onclick="iupSelectAll(true); return false;">Todas</a>
+                <a href="#" style="font-size:11px; color:var(--color-text-secondary); text-decoration:none;" onclick="iupSelectAll(false); return false;">Ninguna</a>
+            </div>
+        </div>
+        <div id="iup-variants-list" style="max-height:150px; overflow-y:auto; border:1px solid var(--color-border-secondary); border-radius:6px; padding:8px; display:flex; flex-direction:column; gap:6px;"></div>
+        <div class="form-footer" style="padding-top:12px; border-top:1px solid var(--color-border-secondary); margin-top:12px;">
+            <button type="button" class="btn" onclick="closeModal('modal-iup')">Cancelar</button>
+            <button type="button" class="btn btn-purple" onclick="iupAddSelected()">Confirmar</button>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div id="pdf-report-container"></div>
+
+<!-- Modal Editar Cabecera de Nave -->
+<div class="modal-bg" id="modal-edit-nave">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Editar Cabecera del Mueble</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-edit-nave')"><i class="ti ti-x"></i></button>
+    </div>
+    <input type="hidden" id="edit-nave-id" value="">
+    <div class="form-group">
+      <label class="form-label">Nave <span style="color:var(--red)">*</span></label>
+      <div class="select-group" id="edit-nave-select">
+        <div class="select-opt" onclick="selectEditNaveOpt(this,'NAVE 4')">Nave 4</div>
+        <div class="select-opt" onclick="selectEditNaveOpt(this,'NAVE 2')">Nave 2</div>
+        <div class="select-opt" onclick="selectEditNaveOpt(this,'TAPICERIA')">Tapicería</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Consola (ej: CONSOLA 6531)</label>
+      <input class="form-input" type="text" id="edit-nave-consola" placeholder="CONSOLA 6531">
+    </div>
+    <div class="form-footer">
+      <button type="button" class="btn" onclick="closeModal('modal-edit-nave')">Cancelar</button>
+      <button type="button" class="btn btn-green" onclick="saveEditedNaveHeader()">Actualizar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL Pendientes Generales -->
+<div class="modal-bg" id="modal-pg">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 id="modal-pg-h">Agregar Pendiente General</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-pg')"><i class="ti ti-x"></i></button>
+    </div>
+    <input type="hidden" id="pg-edit-id" value="">
+    <div class="form-group">
+      <label class="form-label">Título <span style="color:var(--red)">*</span></label>
+      <input class="form-input" type="text" id="pg-title" placeholder="Ej: Cambio de herrajes en todos los burós">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descripción <span style="color:var(--red)">*</span></label>
+      <div class="rte-wrap" data-rte-target="pg-desc">
+        <div class="rte-toolbar" role="toolbar" aria-label="Formato de texto"></div>
+        <div class="rte-editor" id="pg-desc" contenteditable="true" data-placeholder="Detalles de la instrucción o pendiente..." spellcheck="true" lang="es-MX"></div>
+      </div>
+    </div>
+
+    <!-- ⭐ Lista de muebles del pendiente -->
+    <div class="form-group">
+      <label class="form-label">Muebles / Items relacionados</label>
+      <div id="pg-items-list" class="pg-items-edit-list"></div>
+      <div class="pg-add-item-row" style="align-items: flex-start;">
+        <div style="position:relative; flex: 1 1 140px; min-width: 0;">
+          <input class="form-input" type="text" id="pg-new-item-code" placeholder="Código del mueble (ej: IFD4221CNS)" autocomplete="off" 
+            oninput="mostrarSugerenciasPgItemModal()" 
+            onblur="setTimeout(ocultarSugerenciasPgItemModal, 150)"
+            onfocus="mostrarSugerenciasPgItemModal()"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();addPgItemFromModal()}">
+          <div class="autocomplete-list" id="pg-code-autocomplete"></div>
+        </div>
+        <input class="form-input" type="text" id="pg-new-item-desc" placeholder="Descripción corta (opcional)" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();addPgItemFromModal()}">
+        <button type="button" class="btn btn-sm btn-purple" onclick="addPgItemFromModal()"><i class="ti ti-plus"></i> Agregar</button>
+      </div>
+    </div>
+
+    <div class="form-footer">
+      <button type="button" class="btn" onclick="closeModal('modal-pg')">Cancelar</button>
+      <button type="button" class="btn btn-purple" onclick="savePG()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RUTAS -->
+<div class="modal-bg" id="modal-ruta">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 id="modal-ruta-h">Nueva Ruta</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-ruta')"><i class="ti ti-x"></i></button>
+    </div>
+    <input type="hidden" id="ruta-edit-id" value="">
+    
+    <div class="form-group">
+      <label class="form-label">Título <span style="color:var(--red)">*</span></label>
+      <input class="form-input" type="text" id="ruta-titulo" placeholder="Ej: Ruta de inspección de pintura">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Descripción <span style="color:var(--red)">*</span></label>
+      <div class="rte-wrap" data-rte-target="ruta-desc">
+        <div class="rte-toolbar" role="toolbar" aria-label="Formato de texto"></div>
+        <div class="rte-editor" id="ruta-desc" contenteditable="true" data-placeholder="Escribe los detalles de la ruta aquí..." spellcheck="true" lang="es-MX"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Imágenes</label>
+      <div id="ruta-temp-images" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; min-height:50px;"></div>
+      <div class="pg-adjunto-add only-editable" style="width:auto; height:auto; padding:6px 12px; border-style:dashed;">
+         <input type="file" accept="image/*" id="ruta-img-input" class="input-oculto" onchange="addTempRutaImages(event)" multiple>
+         <label for="ruta-img-input" style="display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--accent); font-size:12px; font-weight:600;">
+           <i class="ti ti-plus"></i> Agregar imágenes
+         </label>
+      </div>
+    </div>
+
+    <div class="form-footer">
+      <button type="button" class="btn" onclick="closeModal('modal-ruta')">Cancelar</button>
+      <button type="button" class="btn btn-purple" onclick="saveRuta()">Guardar Ruta</button>
+    </div>
+  </div>
+</div>
+<!-- Modal Item -->
+<div class="modal-bg" id="modal-item">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 id="modal-item-h">Agregar elemento</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-item')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Categoría</label>
+      <div class="radio-group" id="cat-select">
+        <label class="radio-opt" onclick="selectCat(this,'error'); updateSubCatDropdown('error', 'new-item-subcat');"><input type="radio" name="cat" value="error" checked=""> Error</label>
+        <label class="radio-opt selected" onclick="selectCat(this,'ajuste'); updateSubCatDropdown('ajuste', 'new-item-subcat');"><input type="radio" name="cat" value="ajuste"> Ajuste</label>
+        <label class="radio-opt" onclick="selectCat(this,'mejora'); updateSubCatDropdown('mejora', 'new-item-subcat');"><input type="radio" name="cat" value="mejora"> Mejora</label>
+      </div>
+    </div>
+    
+    <div class="form-group" id="subcat-group">
+      <label class="form-label">Clasificación</label>
+      <select class="form-input" id="new-item-subcat">
+        <option value="ERROR EN PLANO">ERROR EN PLANO</option>
+        <option value="ERROR EN PIEZA">ERROR EN PIEZA</option>
+        <option value="ERROR EN ENSAMBLE">ERROR EN ENSAMBLE</option>
+      </select>
+    </div>
+
+    <div style="display:flex; gap:12px;">
+      <div class="form-group" style="flex:1;">
+        <label class="form-label">Fecha</label>
+        <input class="form-input" type="date" id="new-item-fecha">
+      </div>
+      <div class="form-group" style="flex:1;">
+        <label class="form-label">Código ODT</label>
+        <input class="form-input" type="text" id="new-item-odt" placeholder="Ej: ODT-1234">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Título</label>
+      <input class="form-input" type="text" id="new-item-title" placeholder="Ej: Falla en el plano">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descripción</label>
+      <div class="rte-wrap" data-rte-target="new-item-desc">
+        <div class="rte-toolbar" role="toolbar" aria-label="Formato de texto"></div>
+        <div class="rte-editor" id="new-item-desc" contenteditable="true" data-placeholder="Descripción detallada..." spellcheck="true" lang="es-MX"></div>
+      </div>
+    </div>
+    <div class="form-footer">
+      <button type="button" class="btn" onclick="closeModal('modal-item')">Cancelar</button>
+      <button type="button" class="btn btn-purple" onclick="saveItem()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-split-nave">
+  <div class="modal" style="width:440px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Separar modelos del grupo</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-split-nave')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">1. Marca los modelos que quieres sacar</label>
+      <div id="split-models-list" style="border:1px solid var(--color-border-tertiary);border-radius:8px;padding:4px 8px;"></div>
+      <div id="split-info" style="font-size:12px;margin-top:6px;color:var(--color-text-secondary);"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">2. Nombre del mueble nuevo</label>
+      <input class="form-input" type="text" id="split-new-title" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="split-copy-items" checked> Copiar los cambios que ya tiene el grupo</label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:6px;"><input type="checkbox" id="split-copy-images" checked> Copiar las imágenes del mueble</label>
+    </div>
+    <div class="form-footer">
+      <button type="button" class="btn" onclick="closeModal('modal-split-nave')">Cancelar</button>
+      <button type="button" class="btn btn-green" id="split-confirm-btn" onclick="confirmSplitNave()">Separar</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="modal-copy-item">
+  <div class="modal" style="width:460px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Copiar cambio a otros muebles</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-copy-item')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Cambio a copiar</label>
+      <div id="copy-item-title" style="font-weight:700;font-size:14px;"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Elige los muebles destino</label>
+      <input class="form-input" type="text" id="copy-item-search" placeholder="Buscar por mueble, nave o modelo…" autocomplete="off" oninput="renderCopyItemList()">
+      <div id="copy-item-list" style="border:1px solid var(--color-border-tertiary);border-radius:8px;padding:4px 8px;margin-top:8px;max-height:260px;overflow-y:auto;"></div>
+      <div id="copy-item-info" style="font-size:12px;margin-top:6px;color:var(--color-text-secondary);"></div>
+    </div>
+    <div class="form-group">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="copy-item-photos" checked> Copiar también las fotos</label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:6px;"><input type="checkbox" id="copy-item-fecha"> Conservar fecha y ODT originales (si no, se pone la fecha de hoy y ODT vacío)</label>
+    </div>
+    <div class="form-footer">
+      <button type="button" class="btn" onclick="closeModal('modal-copy-item')">Cancelar</button>
+      <button type="button" class="btn btn-green" id="copy-item-confirm" onclick="confirmCopyItem()">Copiar</button>
+    </div>
+  </div>
+</div>
+  
+<div class="modal-bg" id="modal-edit-model">
+  <div class="modal" style="width:400px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Editar Modelo</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-edit-model')"><i class="ti ti-x"></i></button>
+    </div>
+    <input type="hidden" id="edit-model-nave-id" value="">
+    <input type="hidden" id="edit-model-idx" value="">
+    <div class="form-group" style="position:relative;">
+      <label class="form-label">Nombre del Modelo</label>
+      <input class="form-input" type="text" id="edit-model-name" placeholder="Ej: IFD6531CNSBL" autocomplete="off" oninput="mostrarSugerenciasModeloModal()" onblur="setTimeout(ocultarSugerenciasModeloModal, 150)">
+      <div class="autocomplete-list" id="edit-model-autocomplete"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Colección</label>
+      <input class="form-input" type="text" id="edit-model-coleccion" placeholder="Ej: OREGON RANCH">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Enlace (Opcional - link para el PDF)</label>
+      <input class="form-input" type="url" id="edit-model-link" placeholder="https://...">
+    </div>
+    <div class="form-footer">
+      <button type="button" class="btn" onclick="closeModal('modal-edit-model')">Cancelar</button>
+      <button type="button" class="btn btn-green" onclick="saveEditedModel()">Actualizar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-view-img" onclick="closeModal('modal-view-img')" title="Haz clic en cualquier lugar para cerrar">
+  <img id="view-img-element" src="">
+</div>
+
+<div class="modal-bg" id="modal-export" onclick="if(event.target===this) closeModal('modal-export')">
+  <div class="modal" style="width:400px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 id="export-modal-title">Descargar Repositorio (ZIP)</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-export')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nombre del archivo</label>
+      <input class="form-input" type="text" id="export-filename" placeholder="reporte_produccion">
+    </div>
+    <p style="font-size:12px;color:var(--color-text-secondary);margin-top:-6px;line-height:1.4" id="export-hint">Se descargará un archivo comprimido (.zip) con todo tu proyecto, código, estilos, bases de datos y archivos para un respaldo total.</p>
+    <div class="form-footer">
+      <button type="button" class="btn" onclick="closeModal('modal-export')">Cancelar</button>
+      <button type="button" class="btn btn-navy" onclick="doExport()" id="export-btn">Descargar ZIP</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Guardar en GitHub -->
+<div class="modal-bg" id="modal-github">
+  <div class="modal" style="width:460px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2><i class="ti ti-brand-github" style="vertical-align:-2px;margin-right:6px"></i>Guardar en GitHub</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-github')"><i class="ti ti-x"></i></button>
+    </div>
+    <p style="font-size:12px;color:var(--color-text-secondary);margin-top:-6px;margin-bottom:14px;line-height:1.45">
+      Sube tus cambios (datos e imágenes nuevas) al repositorio de GitHub donde vive tu <b>index.html</b>.
+    </p>
+    <div class="form-group">
+      <label class="form-label">Repositorio</label>
+      <input class="form-input" type="text" id="gh-repo" placeholder="ej. javiera-sys/REPORTE-PRODUCTIVO">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ruta de tu index.html dentro del repo</label>
+      <input class="form-input" type="text" id="gh-path" placeholder="ej. index.html">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Rama</label>
+      <input class="form-input" type="text" id="gh-branch" placeholder="main" value="main">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Token de acceso personal (GitHub)</label>
+      <input class="form-input" type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:8px;margin-bottom:0;">
+      <input type="checkbox" id="gh-remember" style="width:16px;height:16px;cursor:pointer" checked="">
+      <label for="gh-remember" style="font-size:12px;font-weight:600;color:var(--color-text-secondary);cursor:pointer">Recordar estos datos en este navegador</label>
+    </div>
+    <p id="gh-status" style="font-size:12px;margin-top:14px;line-height:1.4;display:none"></p>
+    <div class="form-footer" style="flex-wrap:wrap;">
+      <button type="button" class="btn" id="gh-revert-btn" onclick="revertToLastCommit()"><i class="ti ti-history"></i> Restaurar última versión</button>
+      <button type="button" class="btn" onclick="closeModal('modal-github')">Cancelar</button>
+      <button type="button" class="btn btn-github" onclick="pushToGithub()" id="gh-save-btn"><i class="ti ti-brand-github"></i> Subir cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Mis Repositorios -->
+<div class="modal-bg" id="modal-repos" onclick="if(event.target===this) closeModal('modal-repos')">
+  <div class="modal" style="width:460px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2><i class="ti ti-brand-github" style="vertical-align:-2px;margin-right:6px"></i>Mis repositorios</h2>
+      <button type="button" class="btn-ghost btn" onclick="closeModal('modal-repos')"><i class="ti ti-x"></i></button>
+    </div>
+
+    <div id="repos-list" class="repos-list"></div>
+
+    <div class="only-editable repos-add">
+      <div class="form-group">
+        <label class="form-label">Nombre</label>
+        <input class="form-input" type="text" id="repo-name" placeholder="Ej: Optimizador de corte" autocomplete="off" onkeydown="if(event.key==='Enter')addRepo()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Enlace</label>
+        <input class="form-input" type="text" id="repo-url" placeholder="https://github.com/javiera-sys/mi-repo" autocomplete="off" onkeydown="if(event.key==='Enter')addRepo()">
+      </div>
+      <button type="button" class="btn btn-purple" onclick="addRepo()"><i class="ti ti-plus"></i> Agregar repositorio</button>
+      <p class="repos-hint">Los cambios se guardan con el botón <b>Guardar en GitHub</b> del menú.</p>
+    </div>
+  </div>
+</div>
+  
+<input type="file" id="img-input" accept="image/*" style="display:none" onchange="handleImg(event)">
+<input type="file" id="import-input" accept=".html" style="display:none" onchange="handleImport(event)">
+<input type="file" id="import-modelos-input" accept=".xlsx,.xls" style="display:none" onchange="handleImportModelos(event)">
+
+<div class="dropdown-menu" id="excel-menu">
+  <button onclick="exportarExcel(); toggleExcelMenu();"><i class="ti ti-file-export"></i> Exportar a Excel</button>
+  <button onclick="triggerImportModelos(); toggleExcelMenu();"><i class="ti ti-database-import"></i> Importar Base de Datos (Modelos)</button>
+</div>
+
+<script src="js/usuarios.js"></script>
+<script src="js/compartir.js"></script>
+<script src="js/historico.js"></script>  
+<script src="js/app.js"></script>
+<script src="js/estadisticas.js"></script>
+<script src="js/actualizador.js"></script>
+<script src="js/tabla-excel.js"></script>
+
+</body></html>

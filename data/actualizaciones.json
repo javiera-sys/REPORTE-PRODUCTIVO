@@ -1,6 +1,20 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my50ud2kbbq4",
+      "tipo": "actualizacion",
+      "version": "2026.12.26-02",
+      "fecha": "2026-12-26T22:59:17.036Z",
+      "usuario": "javier.c",
+      "descripcion": "Tonos transparentes en el diseño",
+      "archivos": [
+        "css/diseno-mac.css"
+      ],
+      "creados": [],
+      "operaciones": 1,
+      "commitPadre": "cca24434c7becbeaf13fa4fae5a8d364c9d7a40a"
+    },
+    {
       "id": "act_my4yraw0xfig",
       "tipo": "actualizacion",
       "version": "2026.12.26-01",

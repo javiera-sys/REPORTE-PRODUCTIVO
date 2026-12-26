@@ -1,6 +1,20 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my5146sbv02n",
+      "tipo": "actualizacion",
+      "version": "2026.12.26-03",
+      "fecha": "2026-12-26T23:06:55.451Z",
+      "usuario": "javier.c",
+      "descripcion": "Corrige el color del encabezado de la nave",
+      "archivos": [
+        "css/diseno-mac.css"
+      ],
+      "creados": [],
+      "operaciones": 1,
+      "commitPadre": "1df2ccfaa436704e514b05d91392cb18879e8705"
+    },
+    {
       "id": "act_my50ud2kbbq4",
       "tipo": "actualizacion",
       "version": "2026.12.26-02",

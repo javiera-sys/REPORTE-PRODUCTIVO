@@ -29,3 +29,6 @@ html body,html.modo-nocturno body{background-image:radial-gradient(at 0% 0%,rgba
 .item-card{background-color:color-mix(in srgb,var(--color-background-primary) 60%,transparent)}
 .pg-wrapper .pg-header{background:rgba(245,158,11,.14)}
 .rutas-wrapper .rutas-header{background:rgba(59,130,246,.14)}
+
+/* Corrige el encabezado de la nave: recupera color principal y de acento */
+.nave-header{background:linear-gradient(120deg,color-mix(in srgb,var(--navy) 90%,transparent),color-mix(in srgb,var(--accent) 85%,transparent))}

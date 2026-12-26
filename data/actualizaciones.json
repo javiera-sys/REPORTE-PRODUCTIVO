@@ -1,6 +1,25 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my4yraw0xfig",
+      "tipo": "actualizacion",
+      "version": "2026.12.26-01",
+      "fecha": "2026-12-26T22:00:55.008Z",
+      "usuario": "javier.c",
+      "descripcion": "Diseño tipo escritorio con barra lateral",
+      "archivos": [
+        "css/diseno-mac.css",
+        "js/diseno-mac.js",
+        "index.html"
+      ],
+      "creados": [
+        "css/diseno-mac.css",
+        "js/diseno-mac.js"
+      ],
+      "operaciones": 4,
+      "commitPadre": "29e8ed792017322cf5acd8e5f5d22130e4ed4f9c"
+    },
+    {
       "id": "act_mxyzsrl2r94e",
       "tipo": "actualizacion",
       "version": "2026.12.22-03",

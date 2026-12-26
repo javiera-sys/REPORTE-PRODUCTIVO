@@ -1,0 +1,22 @@
+/* Diseño tipo escritorio: barra lateral y tarjetas limpias (usa las variables del tema) */
+#rp-side{display:none}
+.nave-card{border:1px solid var(--color-border-tertiary);border-radius:14px}
+.nave-card:hover{transform:none}
+.nave-header{border-bottom:1px solid var(--color-border-tertiary)}
+.nave-badge{border-radius:7px}
+.nave-left{background:var(--color-background-secondary)}
+.item-card{border-radius:10px}
+.item-card:hover{transform:none}
+.pg-wrapper .pg-header{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45)}
+@media screen and (min-width:1100px){
+  body{padding-left:236px}
+  #rp-side{display:block;position:fixed;top:0;bottom:0;left:0;width:224px;overflow-y:auto;box-sizing:border-box;padding:16px 10px;z-index:40;background:var(--color-background-secondary);border-right:1px solid var(--color-border-secondary)}
+  #rp-side h4{margin:16px 8px 6px;font-size:12px;font-weight:600;color:var(--color-text-secondary)}
+  #rp-side button{display:flex;align-items:center;gap:9px;width:100%;padding:7px 8px;border:0;border-radius:8px;background:none;color:var(--color-text-primary);font:500 13px var(--font-sans);text-align:left;cursor:pointer}
+  #rp-side button:hover,#rp-side button.on{background:var(--color-border-secondary)}
+  #rp-side button:focus-visible{outline:2px solid var(--accent)}
+  #rp-side i{font-size:17px}
+  #rp-side span{flex:1;min-width:0}
+  #rp-side small{display:block;color:var(--color-text-secondary);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rp-side b{font-weight:500;font-size:12px;color:var(--color-text-secondary)}
+}

@@ -1,6 +1,23 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my6dpowg7d01",
+      "tipo": "actualizacion",
+      "version": "2026.12.27-02",
+      "fecha": "2026-12-27T21:47:20.272Z",
+      "usuario": "javier.c",
+      "descripcion": "Token de GitHub cifrado con PIN",
+      "archivos": [
+        "js/pin-token.js",
+        "index.html"
+      ],
+      "creados": [
+        "js/pin-token.js"
+      ],
+      "operaciones": 2,
+      "commitPadre": "829fbd911e1d4dbc85b2caac3bb70348c6e9ddfd"
+    },
+    {
       "id": "act_my649m94qj3i",
       "tipo": "actualizacion",
       "version": "2026.12.27-01",

@@ -54,6 +54,10 @@
     { id: 'filtro',              g: 'Tablas, filtros y formularios', l: 'Botones de filtro',          d: '#f1f5f6' },
     { id: 'filtroActivo',        g: 'Tablas, filtros y formularios', l: 'Filtro activo',              d: '#ccfbf1' },
     { id: 'campoFondo',          g: 'Tablas, filtros y formularios', l: 'Campos de formulario y buscador', d: '#f1f5f6' },
+    { id: 'naveFondo', g: 'Nave y modelo', l: 'Nave: fondo (transparente)', d: '#ffffff' },
+    { id: 'naveTexto', g: 'Nave y modelo', l: 'Nave: letras', d: '#000000' },
+    { id: 'modeloFondo', g: 'Nave y modelo', l: 'Modelo: fondo (transparente)', d: '#f1f5f6' },
+    { id: 'modeloTexto', g: 'Nave y modelo', l: 'Modelo: letras y descripción', d: '#000000' },
     { id: 'menuFondo',           g: 'Tablas, filtros y formularios', l: 'Menús desplegables y menú lateral', d: '#ffffff' }
   ];
 
@@ -146,6 +150,10 @@
     var c = cfg.colores, root = [], r = [];
     function v(nombre, valor) { root.push(nombre + ':' + valor + ' !important'); }
 
+    if (c.naveFondo) v('--rp-nave-fondo', c.naveFondo);
+    if (c.naveTexto) v('--rp-nave-texto', c.naveTexto);
+    if (c.modeloFondo) v('--rp-modelo-fondo', c.modeloFondo);
+    if (c.modeloTexto) v('--rp-modelo-texto', c.modeloTexto);
     if (c.principal) v('--navy', c.principal);
     if (c.secundario) v('--navy-light', c.secundario);
     if (c.acento) v('--accent', c.acento);

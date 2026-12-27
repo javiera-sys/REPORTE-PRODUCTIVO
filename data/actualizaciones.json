@@ -1,6 +1,21 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my531v8bohic",
+      "tipo": "actualizacion",
+      "version": "2026.12.26-04",
+      "fecha": "2026-12-27T00:01:06.395Z",
+      "usuario": "javier.c",
+      "descripcion": "Colores editables y transparentes para nave y modelo",
+      "archivos": [
+        "js/personalizacion.js",
+        "css/diseno-mac.css"
+      ],
+      "creados": [],
+      "operaciones": 3,
+      "commitPadre": "a595aa6479c9ef3692b248f87859c32d7f9749c0"
+    },
+    {
       "id": "act_my5146sbv02n",
       "tipo": "actualizacion",
       "version": "2026.12.26-03",

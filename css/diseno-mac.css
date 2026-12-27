@@ -32,3 +32,10 @@ html body,html.modo-nocturno body{background-image:radial-gradient(at 0% 0%,rgba
 
 /* Corrige el encabezado de la nave: recupera color principal y de acento */
 .nave-header{background:linear-gradient(120deg,color-mix(in srgb,var(--navy) 90%,transparent),color-mix(in srgb,var(--accent) 85%,transparent))}
+
+/* Nave y modelo: transparentes, letras oscuras y colores editables en Personalización */
+.nave-header{background:color-mix(in srgb,var(--rp-nave-fondo,var(--color-background-primary)) 55%,transparent)}
+.nave-title,.nave-badge{color:var(--rp-nave-texto,var(--color-text-primary))}
+.nave-badge{background:color-mix(in srgb,var(--rp-nave-texto,var(--color-text-primary)) 9%,transparent)}
+.model-chip{background:color-mix(in srgb,var(--rp-modelo-fondo,var(--color-background-secondary)) 55%,transparent)}
+.model-chip span,.model-chip .model-coleccion-tag{color:var(--rp-modelo-texto,var(--color-text-primary))}

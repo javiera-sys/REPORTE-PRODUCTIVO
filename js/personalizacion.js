@@ -215,7 +215,7 @@
       r.push('.form-input,#search-input{background:' + c.campoFondo + ' !important}');
       r.push('.form-input:focus,#search-input:focus{background:var(--color-background-primary) !important}');
     }
-    if (c.menuFondo) r.push('.dropdown-menu,.side-menu{background:' + c.menuFondo + ' !important}');
+    if (c.menuFondo) r.push('.dropdown-menu{background:' + c.menuFondo + ' !important}.side-menu{background:color-mix(in srgb,' + c.menuFondo + ' 62%,transparent) !important}');
 
     var hayLogo = !!(cfg.logos && (cfg.logos.claro || cfg.logos.oscuro));
     if (hayLogo) {

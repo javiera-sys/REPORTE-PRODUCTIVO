@@ -1,6 +1,21 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my649m94qj3i",
+      "tipo": "actualizacion",
+      "version": "2026.12.27-01",
+      "fecha": "2026-12-27T17:22:53.800Z",
+      "usuario": "javier.c",
+      "descripcion": "Burbujas en códigos y menú lateral transparente",
+      "archivos": [
+        "css/diseno-mac.css",
+        "js/personalizacion.js"
+      ],
+      "creados": [],
+      "operaciones": 2,
+      "commitPadre": "f50520eb812807c855f03050ec0c12fb867820c4"
+    },
+    {
       "id": "act_my531v8bohic",
       "tipo": "actualizacion",
       "version": "2026.12.26-04",

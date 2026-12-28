@@ -1,6 +1,25 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my6qrbb4el0p",
+      "tipo": "actualizacion",
+      "version": "2026.12.27-07",
+      "fecha": "2026-12-28T03:52:30.976Z",
+      "usuario": "javier.c",
+      "descripcion": "Iconografía Lucide en toda la app",
+      "archivos": [
+        "css/iconos.css",
+        "js/iconos.js",
+        "index.html"
+      ],
+      "creados": [
+        "css/iconos.css",
+        "js/iconos.js"
+      ],
+      "operaciones": 4,
+      "commitPadre": "b1d0abbf80154b98daffcde75dbfa41a074c0ff0"
+    },
+    {
       "id": "act_my6p4lwkk6l5",
       "tipo": "actualizacion",
       "version": "2026.12.27-06",

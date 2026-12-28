@@ -1,6 +1,20 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my6p4lwkk6l5",
+      "tipo": "actualizacion",
+      "version": "2026.12.27-06",
+      "fecha": "2026-12-28T03:06:52.004Z",
+      "usuario": "javier.c",
+      "descripcion": "Círculo de sesión en verde",
+      "archivos": [
+        "css/diseno-mac.css"
+      ],
+      "creados": [],
+      "operaciones": 1,
+      "commitPadre": "29a3186f7bc32ab29155d3fc5a6721986acc888b"
+    },
+    {
       "id": "act_my6oxp9xh9y6",
       "tipo": "actualizacion",
       "version": "2026.12.27-05",

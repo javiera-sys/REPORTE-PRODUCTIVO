@@ -1,6 +1,21 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my6mr69v7ukx",
+      "tipo": "actualizacion",
+      "version": "2026.12.27-03",
+      "fecha": "2026-12-28T02:00:25.987Z",
+      "usuario": "javier.c",
+      "descripcion": "Menú: título MENU y ocultar Excel y PIN sin cuenta",
+      "archivos": [
+        "index.html",
+        "css/diseno-mac.css"
+      ],
+      "creados": [],
+      "operaciones": 2,
+      "commitPadre": "42740355b754bc17511fed6e9f90e642726548f6"
+    },
+    {
       "id": "act_my6dpowg7d01",
       "tipo": "actualizacion",
       "version": "2026.12.27-02",

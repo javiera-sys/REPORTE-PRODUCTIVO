@@ -46,3 +46,7 @@ html body,html.modo-nocturno body{background-image:radial-gradient(at 0% 0%,rgba
 /* Menú lateral de acciones con efecto de vidrio */
 .side-menu{background:color-mix(in srgb,var(--color-background-primary) 62%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
 .side-menu-header{background:transparent}
+
+/* Sin cuenta: ocultar Excel y PIN del token */
+body:not(:has(#btn-session.logged-in)) .side-menu .dropdown-wrap:has(#excel-menu-btn),
+body:not(:has(#btn-session.logged-in)) #rp-pin{display:none !important}

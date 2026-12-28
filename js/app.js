@@ -744,10 +744,10 @@ function handleLockToggle() {
     btn.className = 'btn btn-amber';
     btn.innerHTML = '<i class="ti ti-lock"></i> MODO LECTURA 🔒';
     cancelEdit();
+  } else if (typeof isLoggedIn === 'function' && isLoggedIn()) {
+    activarModoEdicion();   // con sesión iniciada no se pide otra contraseña
   } else {
-    document.getElementById('auth-password').value = '';
-    document.getElementById('modal-auth').classList.add('open');
-    setTimeout(() => document.getElementById('auth-password').focus(), 100);
+    openSessionModal();
   }
 }
 

@@ -1,6 +1,20 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my6n21u6lazb",
+      "tipo": "actualizacion",
+      "version": "2026.12.27-04",
+      "fecha": "2026-12-28T02:08:53.454Z",
+      "usuario": "javier.c",
+      "descripcion": "Quitar contraseña de producción; editar con la sesión",
+      "archivos": [
+        "js/app.js"
+      ],
+      "creados": [],
+      "operaciones": 1,
+      "commitPadre": "2fb555ed9191d09eeb88cfa0fe1e5af44943bd53"
+    },
+    {
       "id": "act_my6mr69v7ukx",
       "tipo": "actualizacion",
       "version": "2026.12.27-03",

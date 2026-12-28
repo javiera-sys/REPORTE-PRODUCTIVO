@@ -1,6 +1,25 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my7dvoboxkb1",
+      "tipo": "actualizacion",
+      "version": "2026.12.28-01",
+      "fecha": "2026-12-28T14:39:45.636Z",
+      "usuario": "javier.c",
+      "descripcion": "Sección Estadísticas de procesos",
+      "archivos": [
+        "css/estadisticas-procesos.css",
+        "js/estadisticas-procesos.js",
+        "index.html"
+      ],
+      "creados": [
+        "css/estadisticas-procesos.css",
+        "js/estadisticas-procesos.js"
+      ],
+      "operaciones": 4,
+      "commitPadre": "77f6f39f9549fc8b2c535760f075657fb2df49cd"
+    },
+    {
       "id": "act_my6qrbb4el0p",
       "tipo": "actualizacion",
       "version": "2026.12.27-07",

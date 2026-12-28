@@ -1,6 +1,24 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my7qukjrm005",
+      "tipo": "actualizacion",
+      "version": "2026.12.28-03",
+      "fecha": "2026-12-28T20:42:49.096Z",
+      "usuario": "javier.c",
+      "descripcion": "Unir las estadísticas en un solo apartado",
+      "archivos": [
+        "js/estadisticas-unidas.js",
+        "css/estadisticas-procesos.css",
+        "index.html"
+      ],
+      "creados": [
+        "js/estadisticas-unidas.js"
+      ],
+      "operaciones": 3,
+      "commitPadre": "d5c1dacba5a4a2cf8cec701a396fd683e397f270"
+    },
+    {
       "id": "act_my7qih5kwr8x",
       "tipo": "actualizacion",
       "version": "2026.12.28-02",

@@ -1,6 +1,21 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my6oxp9xh9y6",
+      "tipo": "actualizacion",
+      "version": "2026.12.27-05",
+      "fecha": "2026-12-28T03:01:29.781Z",
+      "usuario": "javier.c",
+      "descripcion": "Quitar Modo lectura, sesión en círculo y sin corona",
+      "archivos": [
+        "js/usuarios.js",
+        "css/diseno-mac.css"
+      ],
+      "creados": [],
+      "operaciones": 2,
+      "commitPadre": "5e258cecfc009381c55260ae98a65d8b2d640491"
+    },
+    {
       "id": "act_my6n21u6lazb",
       "tipo": "actualizacion",
       "version": "2026.12.27-04",

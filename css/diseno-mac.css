@@ -50,3 +50,9 @@ html body,html.modo-nocturno body{background-image:radial-gradient(at 0% 0%,rgba
 /* Sin cuenta: ocultar Excel y PIN del token */
 body:not(:has(#btn-session.logged-in)) .side-menu .dropdown-wrap:has(#excel-menu-btn),
 body:not(:has(#btn-session.logged-in)) #rp-pin{display:none !important}
+
+/* Sin botón Modo lectura; sesión en círculo */
+#btn-lock-toggle{display:none !important}
+#btn-session#btn-session{width:66px;height:66px;min-width:66px;flex:0 0 66px;padding:5px;box-sizing:border-box;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+#btn-session i{display:none}
+#btn-session #session-label{display:block !important;max-width:100%;font-size:10.5px;font-weight:700;line-height:1.15;white-space:normal;overflow-wrap:anywhere;text-transform:uppercase}

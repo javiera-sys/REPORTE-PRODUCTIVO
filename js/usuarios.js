@@ -214,7 +214,7 @@ function actualizarUISesion() {
   if (currentUser) {
     btn.classList.add('logged-in');
     btn.classList.toggle('is-admin', currentUser.rol === 'admin');
-    label.textContent = (currentUser.rol === 'admin' ? '👑 ' : '👤 ') + (currentUser.nombre || currentUser.username);
+    label.textContent = currentUser.nombre || currentUser.username;
     btn.title = 'Sesión: ' + currentUser.nombre + ' (' + currentUser.rol + ') - Clic para cerrar sesión';
   } else {
     btn.classList.remove('logged-in', 'is-admin');

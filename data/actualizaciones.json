@@ -1,6 +1,24 @@
 {
   "actualizaciones": [
     {
+      "id": "act_my95yx5nksg5",
+      "tipo": "actualizacion",
+      "version": "2026.12.29-01",
+      "fecha": "2026-12-29T20:33:52.475Z",
+      "usuario": "javier.c",
+      "descripcion": "Exportar estadísticas a Excel con fórmulas y gráficas",
+      "archivos": [
+        "js/exportar-estadisticas.js",
+        "css/estadisticas-procesos.css",
+        "index.html"
+      ],
+      "creados": [
+        "js/exportar-estadisticas.js"
+      ],
+      "operaciones": 3,
+      "commitPadre": "56e9ac355bf7ef9f9094167281004e4e81583c4f"
+    },
+    {
       "id": "act_my7qukjrm005",
       "tipo": "actualizacion",
       "version": "2026.12.28-03",

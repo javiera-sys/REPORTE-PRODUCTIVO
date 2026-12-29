@@ -40,3 +40,9 @@
 body.est-abierto #ep,body.est-abierto #bi,body.est-abierto #bi-det{padding-bottom:85px}
 body.est-abierto #modal-dashboard{padding-bottom:70px;box-sizing:border-box}
 @media print{#est-tabs{display:none}}
+
+/* Exportar estadísticas a Excel (solo con sesión) */
+#est-tabs{white-space:nowrap;max-width:96vw}
+#est-tabs button{padding:9px 11px}
+#est-tabs #est-xlsx{background:#15803d;color:#fff}
+body:not(:has(#btn-session.logged-in)) #est-xlsx{display:none}

@@ -9,19 +9,19 @@
   "theme_color": "#3080e3",
   "icons": [
     {
-      "src": "icons/app-icon-192.png?v=my5243s9",
+      "src": "icons/app-icon-192.png?v=myaicvb3",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/app-icon-512.png?v=my5243s9",
+      "src": "icons/app-icon-512.png?v=myaicvb3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/app-icon-maskable.png?v=my5243s9",
+      "src": "icons/app-icon-maskable.png?v=myaicvb3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

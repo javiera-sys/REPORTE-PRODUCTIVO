@@ -60,3 +60,6 @@ body:not(:has(#btn-session.logged-in)) #rp-pin{display:none !important}
 /* Sesión iniciada: mismo verde que Terminados */
 #btn-session#btn-session.logged-in{background:#dcfce7 !important;color:#15803d !important;border:2px solid #86efac !important}
 #btn-session.logged-in #session-label{color:#15803d !important}
+
+/* Sin leyenda bajo PRINCIPAL / HISTÓRICO */
+#hist-info{display:none !important}

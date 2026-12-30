@@ -1,6 +1,20 @@
 {
   "actualizaciones": [
     {
+      "id": "act_myaifvbchz5q",
+      "tipo": "actualizacion",
+      "version": "2026.12.29-02",
+      "fecha": "2026-12-30T19:10:44.808Z",
+      "usuario": "javier.c",
+      "descripcion": "Quitar la leyenda del histórico",
+      "archivos": [
+        "css/diseno-mac.css"
+      ],
+      "creados": [],
+      "operaciones": 1,
+      "commitPadre": "f542ce1431bfea57cc9ccd7dff8a3984d9ae4782"
+    },
+    {
       "id": "act_my95yx5nksg5",
       "tipo": "actualizacion",
       "version": "2026.12.29-01",

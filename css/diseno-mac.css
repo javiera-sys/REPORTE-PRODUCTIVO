@@ -63,3 +63,6 @@ body:not(:has(#btn-session.logged-in)) #rp-pin{display:none !important}
 
 /* Sin leyenda bajo PRINCIPAL / HISTÓRICO */
 #hist-info{display:none !important}
+
+/* Sin leyenda bajo PRINCIPAL / HISTÓRICO */
+#hist-info{display:none !important}

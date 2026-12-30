@@ -1,6 +1,25 @@
 {
   "actualizaciones": [
     {
+      "id": "act_myajmtpbqc5v",
+      "tipo": "actualizacion",
+      "version": "2026.12.30-01",
+      "fecha": "2026-12-30T19:44:08.927Z",
+      "usuario": "javier.c",
+      "descripcion": "Quitar contraseñas expuestas y combinar antes de guardar",
+      "archivos": [
+        "js/combinar.js",
+        "js/app.js",
+        "js/usuarios.js",
+        "index.html"
+      ],
+      "creados": [
+        "js/combinar.js"
+      ],
+      "operaciones": 10,
+      "commitPadre": "d4e3194a2c73db6c333a7e338d82070edc0bb7e0"
+    },
+    {
       "id": "act_myajk50phs22",
       "tipo": "actualizacion",
       "version": "2026.12.29-02",

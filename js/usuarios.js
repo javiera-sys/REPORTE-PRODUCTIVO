@@ -108,16 +108,7 @@ async function cargarUsuarios() {
     usuariosDB = Array.isArray(json.usuarios) ? json.usuarios : [];
   } catch (err) {
     console.warn('No se pudo cargar ' + USUARIOS_FILE + '. Se usará un admin por defecto (admin/admin).', err);
-    usuariosDB = [{
-      id: 'u_admin_default',
-      nombre: 'Administrador',
-      username: 'admin',
-      passwordHash: await hashPassword('admin'),
-      rol: 'admin',
-      activo: true,
-      createdAt: Date.now(),
-      createdBy: 'sistema'
-    }];
+    usuariosDB = [];   // sin cuenta de emergencia
   }
   restaurarSesion();
   actualizarUISesion();

@@ -752,9 +752,7 @@ function handleLockToggle() {
 }
 
 function ensureAccessPasswords() {
-  if (!data.accessPasswords || !Array.isArray(data.accessPasswords) || data.accessPasswords.length === 0) {
-    data.accessPasswords = ['Inge10306', 'Inge08722'];
-  }
+  data.accessPasswords = [];   // ya no se guardan contraseñas en los datos
 }
 
 function validatePassword() {
@@ -3833,6 +3831,13 @@ let pendingFechaUnlockItemId = null;
 
 function unlockFechaEdit(itemId) {
   if (!isEditableMode) return;
+  if (typeof isAdmin === 'function' && isAdmin()) {
+    const campo = document.getElementById('ef-' + itemId);
+    if (campo) { campo.disabled = false; campo.focus(); const b = campo.nextElementSibling; if (b && b.tagName === 'BUTTON') b.style.display = 'none'; }
+  } else {
+    showToast('Solo un administrador puede cambiar la fecha.', 'warning');
+  }
+  return;
   pendingFechaUnlockItemId = itemId;
   const pass = document.getElementById('fecha-auth-password');
   const err = document.getElementById('fecha-auth-error');
@@ -4585,10 +4590,12 @@ async function commitGroupedPush(repo, branch, headers, entries, commitMessage, 
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     try {
       const parentSha = await getBranchHead(repo, branch, headers);
+      if (window.rpCombinar) await window.rpCombinar(repo, parentSha, headers, entries);
       const baseTreeSha = await getCommitTree(repo, parentSha, headers);
       const treeSha = await createTree(repo, baseTreeSha, entries, headers);
       const newCommitSha = await createCommit(repo, commitMessage, treeSha, parentSha, headers);
       await updateBranchRef(repo, branch, newCommitSha, headers);
+      if (window.rpCombinado) window.rpCombinado();
       return newCommitSha;
     } catch (err) {
       lastErr = err;
@@ -5562,7 +5569,7 @@ async function attemptOfflineSync() {
     const headers = { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' };
 
     await putFileToGithubCached(
-      cfg.repo, dataRepoPath, branch, headers, utf8ToBase64(JSON.stringify(data)),
+      cfg.repo, dataRepoPath, branch, headers, utf8ToBase64(JSON.stringify(await window.rpFusionarRemoto(cfg.repo, branch, dataRepoPath, headers))),
       ghCommitMessage(`Sincronización automática de cambios guardados sin conexión (${new Date().toLocaleString('es-MX')})`)
     );
 
@@ -5628,6 +5635,7 @@ async function cargarDatosIniciales(){
     data = json;
     ensureAccessPasswords();
     migrarItemsViejos();
+    window.rpBase = JSON.stringify(data);
     render();
   } catch(err) {
     console.error('No se pudo cargar data/cambios.json:', err);
@@ -5648,6 +5656,7 @@ async function cargarDatosIniciales(){
     const pending = await getOfflineSnapshot();
     if (pending) {
       data = JSON.parse(pending.dataJson);
+      window.rpBase = null;
       ensureAccessPasswords();
       migrarItemsViejos();
       render();

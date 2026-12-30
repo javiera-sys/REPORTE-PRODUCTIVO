@@ -46,3 +46,10 @@ body.est-abierto #modal-dashboard{padding-bottom:70px;box-sizing:border-box}
 #est-tabs button{padding:9px 11px}
 #est-tabs #est-xlsx{background:#15803d;color:#fff}
 body:not(:has(#btn-session.logged-in)) #est-xlsx{display:none}
+
+/* Tiempos y reincidencia */
+#tiempos{position:fixed;inset:0;z-index:99990;overflow-y:auto;background:var(--color-background-tertiary);color:var(--color-text-primary);padding:max(14px,env(safe-area-inset-top)) 12px 85px}
+.tm-cuerpo{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#tiempos .ep-card{animation:none;min-width:0}
+#est-tabs{overflow-x:auto}
+#est-tabs button{flex:0 0 auto;padding:9px 9px;font-size:12px}

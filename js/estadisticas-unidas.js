@@ -5,14 +5,15 @@
     if (!modal || document.getElementById('est-tabs')) return;
     var barra = document.createElement('nav');
     barra.id = 'est-tabs'; barra.hidden = true; barra.setAttribute('aria-label', 'Secciones de estadísticas');
-    var tabs = [['gen', 'General'], ['ep', 'Procesos'], ['bi', 'Análisis']];
+    var tabs = [['gen', 'General'], ['ep', 'Procesos'], ['bi', 'Análisis'], ['tiempos', 'Tiempos']];
     function actual() {
-      return document.getElementById('bi') ? 'bi' : document.getElementById('ep') ? 'ep' : modal.classList.contains('open') ? 'gen' : '';
+      return document.getElementById('tiempos') ? 'tiempos' : document.getElementById('bi') ? 'bi' : document.getElementById('ep') ? 'ep' : modal.classList.contains('open') ? 'gen' : '';
     }
     function ir(destino) {
       var de = actual();
       if (de === destino) return;
       if (de === 'gen') window.closeModal('modal-dashboard');
+      else if (de === 'tiempos') document.querySelector('#tiempos [data-cerrar]').click();
       else if (de) document.querySelector(de === 'bi' ? '#bi [data-cerrar]' : '#ep .ep-top button').click();
       if (destino === 'gen') window.openDashboard();
       else document.getElementById(destino + '-boton').click();

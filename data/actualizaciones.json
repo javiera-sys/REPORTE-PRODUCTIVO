@@ -1,6 +1,25 @@
 {
   "actualizaciones": [
     {
+      "id": "act_myajv5c5e5fh",
+      "tipo": "actualizacion",
+      "version": "2026.12.30-02",
+      "fecha": "2026-12-30T19:50:37.253Z",
+      "usuario": "javier.c",
+      "descripcion": "Tiempo de resolución y reincidencia",
+      "archivos": [
+        "js/tiempos.js",
+        "index.html",
+        "js/estadisticas-unidas.js",
+        "css/estadisticas-procesos.css"
+      ],
+      "creados": [
+        "js/tiempos.js"
+      ],
+      "operaciones": 6,
+      "commitPadre": "fbca25da95be26e7420a4d485f98d9dc63d8c071"
+    },
+    {
       "id": "act_myajmtpbqc5v",
       "tipo": "actualizacion",
       "version": "2026.12.30-01",

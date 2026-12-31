@@ -775,13 +775,6 @@ function validatePassword() {
   }
 }
 
-function openManageAccess() {
-  if (!isAdminSafe()) { alert('🔒 Solo un administrador puede administrar accesos.'); return; }
-  ensureAccessPasswords();
-  renderAccessList();
-  document.getElementById('new-access-password').value = '';
-  document.getElementById('modal-manage-access').classList.add('open');
-}
 
 function renderAccessList() {
   ensureAccessPasswords();
@@ -1317,12 +1310,6 @@ function renderPgModalItems() {
   `).join('');
 }
 
-function setPGFilter(filter, btn) {
-  filterPGStatus = filter;
-  document.querySelectorAll('.pg-mini-filter').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  renderPG();
-}
 
 function togglePGPanel() {
   isPGPanelOpen = !isPGPanelOpen;
@@ -1994,7 +1981,7 @@ function renderItemCard(item, naveId){
   for (let i = 0; i < totalAdjuntos; i++) {
     adjuntosHtml += `
       <div class="espacio-imagen">
-        <img src="${listaAdjuntos[i]}" class="visible" onclick="viewImage(this.src)">
+        <img loading="lazy" decoding="async" src="${listaAdjuntos[i]}" class="visible" onclick="viewImage(this.src)">
         <button class="btn-eliminar-adjunto only-editable" style="display:flex;" onclick="eliminarAdjunto(event, '${naveId}', '${item.id}', ${i})" title="Eliminar imagen"><i class="ti ti-x"></i></button>
       </div>`;
   }
@@ -2135,7 +2122,7 @@ function renderNave(nave, index, total){
   nave.images.forEach((img, idx) => {
     galleryHtml += `
       <div class="img-item">
-        <img src="${img}" alt="Mueble" title="Haz clic para ampliar" onclick="viewImage(this.src)" />
+        <img loading="lazy" decoding="async" src="${img}" alt="Mueble" title="Haz clic para ampliar" onclick="viewImage(this.src)" />
         <button class="del-img-btn only-editable" onclick="removeImg('${nave.id}', ${idx})" title="Eliminar imagen"><i class="ti ti-trash"></i></button>
       </div>`;
   });
@@ -4467,9 +4454,6 @@ async function putFileToGithubCached(repo, repoPath, branch, headers, contentBas
   }
 }
 
-function createNewFileOnGithub(repo, repoPath, branch, headers, contentBase64, message) {
-  return putFileToGithub(repo, repoPath, branch, headers, contentBase64, message, null);
-}
 
 async function runWithConcurrency(tasks, limit) {
   const results = new Array(tasks.length);
@@ -5732,47 +5716,7 @@ function coleccionParaCodigo(codigo){
 }
 
 /* ---- MÓDULO: FICHAS TÉCNICAS ---- */
-function toggleFichasMenu(event) {
-  if(event) event.stopPropagation();
-  const menu = document.getElementById('fichas-menu');
-  const btn = document.getElementById('fichas-menu-btn');
-  const willOpen = !menu.classList.contains('open');
-  if(willOpen && btn){
-    const rect = btn.getBoundingClientRect();
-    menu.style.top = Math.round(rect.bottom + 8) + 'px';
-    menu.style.bottom = 'auto';
-    menu.style.left = Math.round(rect.left) + 'px';
-    menu.style.right = 'auto';
 
-    setTimeout(() => {
-      const menuRect = menu.getBoundingClientRect();
-      if (menuRect.right > window.innerWidth) {
-        menu.style.left = 'auto';
-        menu.style.right = '10px';
-      }
-    }, 0);
-  }
-  menu.classList.toggle('open', willOpen);
-}
-
-function handleFichaUpload(e) {
-  if (!isEditableMode) return;
-  const file = e.target.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    if (!data.fichasTecnicas) data.fichasTecnicas = [];
-    data.fichasTecnicas.push({
-      id: uid(),
-      name: file.name,
-      content: ev.target.result
-    });
-    renderFichas();
-  };
-  reader.readAsDataURL(file);
-  e.target.value = '';
-}
 
 const fichaDeleteInProgress = new Set();
 const fichaReplaceInProgress = new Set();
@@ -5900,25 +5844,6 @@ function triggerFichaReplace(id) {
   document.getElementById('ficha-replace-input').click();
 }
 
-function handleFichaReplace(e) {
-  const id = pendingReplaceFichaId;
-  pendingReplaceFichaId = null;
-  const file = e.target.files[0];
-  if (!file || !id) { e.target.value = ''; return; }
-  const f = getFichaById(id);
-  if (!f) { e.target.value = ''; return; }
-
-  const reader = new FileReader();
-  reader.onload = async (ev) => {
-    await replaceFichaContent(id, file.name, ev.target.result);
-    e.target.value = '';
-  };
-  reader.onerror = () => {
-    alert('❌ No se pudo leer el nuevo archivo.');
-    e.target.value = '';
-  };
-  reader.readAsDataURL(file);
-}
 
 async function replaceFichaContent(id, newName, newContentBase64) {
   if (fichaReplaceInProgress.has(id)) return;
@@ -6054,15 +5979,6 @@ function parseItemFecha(str) {
   return isNaN(d.getTime()) ? null : d;
 }
 
-function getItemEffectiveDate(item) {
-  const fromFecha = parseItemFecha(item.fecha);
-  if (fromFecha) return fromFecha;
-  if (item.createdAt) {
-    const d = new Date(item.createdAt);
-    if (!isNaN(d.getTime())) return d;
-  }
-  return null;
-}
 
 // --- NUEVA LÓGICA DEL CALENDARIO ---
 
@@ -6829,7 +6745,7 @@ function renderRutas() {
     if (ruta.imagenes && ruta.imagenes.length > 0) {
       imagenesHtml = '<div class="ruta-imagenes">' + ruta.imagenes.map((img, idx) => `
         <div class="ruta-imagen-item">
-          <img src="${img}" onclick="viewImage(this.src)" title="Ver imagen">
+          <img loading="lazy" decoding="async" src="${img}" onclick="viewImage(this.src)" title="Ver imagen">
           <button class="btn-eliminar-adjunto only-editable" onclick="eliminarImagenRuta('${ruta.id}', ${idx}, event)" title="Eliminar imagen"><i class="ti ti-x"></i></button>
         </div>
       `).join('') + '</div>';
@@ -7013,7 +6929,7 @@ function renderRutaTempImages() {
   }
   cont.innerHTML = _rutaTempImages.map((img, idx) => `
     <div class="ruta-imagen-item" style="width:50px; height:50px;">
-      <img src="${img}" onclick="viewImage('${img}')">
+      <img loading="lazy" decoding="async" src="${img}" onclick="viewImage('${img}')">
       <button class="btn-eliminar-adjunto" onclick="removeTempRutaImage(${idx})" title="Quitar"><i class="ti ti-x"></i></button>
     </div>
   `).join('');

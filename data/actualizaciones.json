@@ -1,6 +1,25 @@
 {
   "actualizaciones": [
     {
+      "id": "act_myaw823qsdeg",
+      "tipo": "actualizacion",
+      "version": "2026.12.30-04",
+      "fecha": "2026-12-31T01:36:34.982Z",
+      "usuario": "javier.c",
+      "descripcion": "Rendimiento, modo sin conexión y limpieza de código",
+      "archivos": [
+        "index.html",
+        "js/app.js",
+        "firebase-messaging-sw.js",
+        "ESTRUCTURA.md"
+      ],
+      "creados": [
+        "ESTRUCTURA.md"
+      ],
+      "operaciones": 17,
+      "commitPadre": "9d769f6fac938564dba8d93277c0ae8d28945393"
+    },
+    {
       "id": "act_myat76inwkfc",
       "tipo": "actualizacion",
       "version": "2026.12.30-03",

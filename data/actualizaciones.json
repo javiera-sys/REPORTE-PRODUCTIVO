@@ -1,6 +1,26 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mybwattnup8y",
+      "tipo": "actualizacion",
+      "version": "2026.12.30-05",
+      "fecha": "2026-12-31T18:26:30.395Z",
+      "usuario": "javier.c",
+      "descripcion": "Seguimiento: responsable, prioridad y fecha compromiso",
+      "archivos": [
+        "js/seguimiento.js",
+        "css/seguimiento.css",
+        "index.html",
+        "firebase-messaging-sw.js"
+      ],
+      "creados": [
+        "js/seguimiento.js",
+        "css/seguimiento.css"
+      ],
+      "operaciones": 5,
+      "commitPadre": "d97f9df6396d28cc1ae30f37b74e66aa324b8b17"
+    },
+    {
       "id": "act_myaw823qsdeg",
       "tipo": "actualizacion",
       "version": "2026.12.30-04",

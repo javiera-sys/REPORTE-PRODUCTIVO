@@ -43,7 +43,7 @@
   'use strict';
 
   var dashStats = null;
-  var incluirCancelados = true;
+  var incluirCancelados = false;
 
   var AREAS = [
     { key: 'planos', label: 'Planos', ok: '#34d399', no: '#f87171' },

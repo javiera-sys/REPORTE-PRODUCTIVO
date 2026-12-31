@@ -1,6 +1,26 @@
 {
   "actualizaciones": [
     {
+      "id": "act_myat76inwkfc",
+      "tipo": "actualizacion",
+      "version": "2026.12.30-03",
+      "fecha": "2026-12-31T00:11:55.200Z",
+      "usuario": "javier.c",
+      "descripcion": "Muebles plegables, menú agrupado y criterio de cancelados",
+      "archivos": [
+        "js/diseno-fase4.js",
+        "css/diseno-fase4.css",
+        "index.html",
+        "js/estadisticas.js"
+      ],
+      "creados": [
+        "js/diseno-fase4.js",
+        "css/diseno-fase4.css"
+      ],
+      "operaciones": 5,
+      "commitPadre": "b463a37c18601575c6196abe3b69a356b8a77105"
+    },
+    {
       "id": "act_myajv5c5e5fh",
       "tipo": "actualizacion",
       "version": "2026.12.30-02",

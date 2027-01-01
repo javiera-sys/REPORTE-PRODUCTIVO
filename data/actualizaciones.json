@@ -1,6 +1,27 @@
 {
   "actualizaciones": [
     {
+      "id": "act_myc89fn1e2hl",
+      "tipo": "actualizacion",
+      "version": "2026.12.30-06",
+      "fecha": "2027-01-01T00:01:20.750Z",
+      "usuario": "javier.c",
+      "descripcion": "Barra de avance para las descargas",
+      "archivos": [
+        "js/progreso.js",
+        "css/progreso.css",
+        "js/app.js",
+        "index.html",
+        "firebase-messaging-sw.js"
+      ],
+      "creados": [
+        "js/progreso.js",
+        "css/progreso.css"
+      ],
+      "operaciones": 6,
+      "commitPadre": "8ac9e92b6fe462bfa5c36c9d3b167c5bd055aa86"
+    },
+    {
       "id": "act_mybwattnup8y",
       "tipo": "actualizacion",
       "version": "2026.12.30-05",

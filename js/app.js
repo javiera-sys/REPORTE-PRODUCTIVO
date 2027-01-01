@@ -5420,7 +5420,7 @@ async function exportProjectZip(name) {
     const resumen = `✅ Snapshot descargado: ${report.incluidos.length} archivo(s) incluidos.` +
       (report.faltantes.length ? `\n⚠️ ${report.faltantes.length} archivo(s) no se pudieron incluir (revisa _reporte_offline.txt dentro del ZIP).` : '') +
       (report.externosNoResueltos.length ? `\n⚠️ ${report.externosNoResueltos.length} dependencia(s) externa(s) no se pudieron volver locales (necesitarán internet la primera vez).` : '\n✔ Todas las dependencias quedaron locales, sin necesitar internet.');
-    alert(resumen);
+    (window.rpProgreso ? window.rpProgreso.fin(resumen) : alert(resumen));
 
   } catch(err) {
     console.error(err);

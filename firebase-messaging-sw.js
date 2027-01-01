@@ -108,6 +108,8 @@ const APP_SHELL_URLS = [
   './js/estadisticas-unidas.js',
   './js/diseno-fase4.js',
   './js/seguimiento.js',
+  './js/progreso.js',
+  './css/progreso.css',
   './css/seguimiento.css',
   './js/exportar-estadisticas.js',
 ];

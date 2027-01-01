@@ -1,0 +1,17 @@
+body.np-mueble [onclick*="openAddNave"]{display:none !important}
+body.np-guardar .side-menu [onclick*="quickSaveGithub"]{display:none !important}
+body.np-diseno [onclick*="openProcesosDiseno"]{display:none !important}
+body.np-disenoSubir [onclick*="addPd"],body.np-disenoSubir [onclick*="deletePd"],body.np-disenoSubir [onclick*="renamePd"],body.np-disenoSubir [onclick*="savePd"],body.np-disenoSubir [onclick*="PdImport"],body.np-disenoSubir [onclick*="PdPdfUpload"]{display:none !important}
+body.np-estadisticas [onclick*="openDashboard"]{display:none !important}
+body.np-calendario [onclick*="openCalendarioActividades"]{display:none !important}
+body.np-seguimiento #sg-boton{display:none !important}
+body.np-excel .side-menu .dropdown-wrap:has(#excel-menu-btn),body.np-excel #est-xlsx{display:none !important}
+body.np-pdf [onclick*="openExport('pdf')"]{display:none !important}
+body.np-importar [onclick*="triggerImport"]{display:none !important}
+body.np-descargar [onclick*="openExport('zip')"],body.np-descargar #btn-download-offline{display:none !important}
+#pm{position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);padding:14px}
+.pm-caja{width:min(380px,100%);max-height:90vh;overflow-y:auto;padding:16px;border-radius:16px;background:var(--color-background-primary);color:var(--color-text-primary);display:grid;gap:10px}
+.pm-lista{display:grid;gap:2px}
+.pm-lista label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:14px}
+.pm-lista input{width:20px;height:20px}
+.pm-pie{display:flex;gap:8px;justify-content:flex-end}

@@ -1,6 +1,26 @@
 {
   "actualizaciones": [
     {
+      "id": "act_mycl3pgczh7c",
+      "tipo": "actualizacion",
+      "version": "2026.12.30-07",
+      "fecha": "2027-01-01T06:00:48.540Z",
+      "usuario": "javier.c",
+      "descripcion": "Permisos por usuario",
+      "archivos": [
+        "js/permisos.js",
+        "css/permisos.css",
+        "index.html",
+        "firebase-messaging-sw.js"
+      ],
+      "creados": [
+        "js/permisos.js",
+        "css/permisos.css"
+      ],
+      "operaciones": 5,
+      "commitPadre": "99bd1d3590ceef77f2aa5d338fa26a56e3c513ae"
+    },
+    {
       "id": "act_myc89fn1e2hl",
       "tipo": "actualizacion",
       "version": "2026.12.30-06",

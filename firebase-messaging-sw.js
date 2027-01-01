@@ -109,6 +109,8 @@ const APP_SHELL_URLS = [
   './js/diseno-fase4.js',
   './js/seguimiento.js',
   './js/progreso.js',
+  './js/permisos.js',
+  './css/permisos.css',
   './css/progreso.css',
   './css/seguimiento.css',
   './js/exportar-estadisticas.js',
